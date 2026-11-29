@@ -11,6 +11,7 @@ import { getStoredToken, fetchProtectedCaseStudy } from "../utils/caseStudyAcces
 import { sanityImageProps, sanityImageUrl, sanityImageSrcSet, sanityCropRect } from "../utils/sanityImage"
 import { slugify } from "../utils/slugify"
 import { getLenis } from "../lib/lenis"
+import ImageLightbox, { ExpandableImage } from "./case-study/ImageLightbox"
 // Newer blocks live outside this file. The older blocks below, and the
 // stylesheet they depend on (CaseStudyStyles), are exported so the review page
 // at /cs-components/ can render them too.
@@ -174,21 +175,35 @@ const GRID_SIZES = {
 }
 
 export const ImageComponent = ({ layout, images, enableGaps = true, fullHeightImage = 1 }) => {
+  // Index of the image open in the lightbox, or null when it is closed.
+  const [openIndex, setOpenIndex] = React.useState(null)
   const heightClass = 'height-fixed-800'
   const sizes = GRID_SIZES[layout] || '100vw'
   const gapClass = enableGaps ? 'gaps-enabled' : 'gaps-disabled'
 
   if (layout === 'single' && images?.[0]) {
+    // The lightbox sits outside .image-single, whose global `img` rule would
+    // otherwise stretch the expanded image to cover.
     return (
-      <div className={`image-single ${heightClass}`}>
-        <SanityImg
-          image={images[0]}
-          fallbackAlt="Project image"
-          sizes={sizes}
-          width={1920}
-          className="section-image"
+      <>
+        <div className={`image-single ${heightClass}`}>
+          <ExpandableImage onOpen={() => setOpenIndex(0)}>
+            <SanityImg
+              image={images[0]}
+              fallbackAlt="Project image"
+              sizes={sizes}
+              width={1920}
+              className="section-image"
+            />
+          </ExpandableImage>
+        </div>
+        <ImageLightbox
+          images={images.slice(0, 1)}
+          index={openIndex}
+          onClose={() => setOpenIndex(null)}
+          onIndexChange={setOpenIndex}
         />
-      </div>
+      </>
     )
   }
 
@@ -214,14 +229,25 @@ export const ImageComponent = ({ layout, images, enableGaps = true, fullHeightIm
     <div className={`image-grid ${layout} ${heightClass} ${gapClass}`}>
       {images.map((image, index) => (
         <div key={image?._key || index} className={itemClass(index)}>
-          <SanityImg
-            image={image}
-            fallbackAlt={`Project image ${index + 1}`}
-            sizes={sizes}
-            width={1280}
-          />
+          <ExpandableImage
+            onOpen={() => setOpenIndex(index)}
+            label={`Expand image ${index + 1} of ${images.length}`}
+          >
+            <SanityImg
+              image={image}
+              fallbackAlt={`Project image ${index + 1}`}
+              sizes={sizes}
+              width={1280}
+            />
+          </ExpandableImage>
         </div>
       ))}
+      <ImageLightbox
+        images={images}
+        index={openIndex}
+        onClose={() => setOpenIndex(null)}
+        onIndexChange={setOpenIndex}
+      />
     </div>
   )
 }
