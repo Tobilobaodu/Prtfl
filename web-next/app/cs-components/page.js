@@ -43,6 +43,7 @@ import {
   BeforeAfterSlider,
   LiveDemoLink,
   PhoneDemo,
+  BrowserDemo,
   RoleResults,
 } from "../../components/case-study"
 
@@ -573,6 +574,13 @@ export default async function CsComponentsPage() {
 
               <Item type="phoneDemo" note="No notes: just the phone and the link">
                 <PhoneDemo demo="/sample-app-demo" />
+              </Item>
+
+              <Item type="browserDemo" note="The KRFI buy to let page at desktop width; scroll inside the window">
+                <BrowserDemo
+                  demo="/krfi-demo/buy-to-let"
+                  caption="The buy to let products page, built as a working HTML prototype."
+                />
               </Item>
 
               <Item type="processFlow">

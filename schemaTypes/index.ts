@@ -4,6 +4,7 @@ import calloutBanner from './calloutBanner'
 import beforeAfterSlider from './beforeAfterSlider'
 import liveDemoLink from './liveDemoLink'
 import phoneDemo from './phoneDemo'
+import browserDemo from './browserDemo'
 import cardGrid from './cardGrid'
 import decisionBlock from './decisionBlock'
 import detailsGrid from './detailsGrid'
@@ -46,6 +47,7 @@ export const schemaTypes = [
   hideable(beforeAfterSlider),
   hideable(liveDemoLink),
   hideable(phoneDemo),
+  hideable(browserDemo),
   hideable(calloutBanner),
   hideable(cardGrid),
   hideable(decisionBlock),

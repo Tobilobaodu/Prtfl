@@ -62,6 +62,7 @@ export default defineType({
         { type: 'beforeAfterSlider' },
         { type: 'liveDemoLink' },
         { type: 'phoneDemo' },
+        { type: 'browserDemo' },
         { type: 'roleResults' },
       ],
       validation: (Rule) =>

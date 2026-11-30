@@ -1,6 +1,7 @@
 /**
- * Phone Demo block. Its own file rather than blocks.module.css because almost
- * all of it is positioning that only this block uses.
+ * Phone Demo and Browser Demo blocks (DeviceDemo.js). Its own file rather than
+ * blocks.module.css because almost all of it is positioning that only these
+ * blocks use.
  *
  * Like the other blocks it sets no vertical margin: .cs-content-col owns the
  * spacing between components.
@@ -57,27 +58,38 @@
 
 .stage[data-layout="wide"] .phone { width: 360px; }
 
-.sizer { position: relative; aspect-ratio: 450 / 920; }
+/* The browser runs the full width of the column. */
+.block[data-device="browser"] .phone { width: 100%; }
+
+/* Frame size, screen position and aspect ratio come from DeviceDemo.js. */
+.sizer { position: relative; }
 
 .device {
   position: absolute;
   top: 0;
   left: 0;
-  width: 450px;
-  height: 920px;
   transform-origin: 0 0;
   transform: scale(var(--s, 1));
 }
 
 .screen {
   position: absolute;
-  left: 24px;
-  top: 23px;
-  width: 402px;
-  height: 874px;
   border-radius: 44px;
   overflow: hidden;
   background: #fff;
+}
+
+/* The browser's page area: square top under the toolbar, rounded bottom. */
+.block[data-device="browser"] .screen { border-radius: 0 0 10px 10px; }
+
+/* The browser window art sits under the page, not over it. */
+.window {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  user-select: none;
 }
 
 .screen iframe {

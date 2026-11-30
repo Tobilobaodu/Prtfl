@@ -35,6 +35,7 @@ import {
   BeforeAfterSlider,
   LiveDemoLink,
   PhoneDemo,
+  BrowserDemo,
   RoleResults,
   HierarchyDiagram,
 } from "./case-study"
@@ -956,6 +957,8 @@ export default function CaseStudyContent({
                   return <LiveDemoLink key={index} {...component} />
                 case 'phoneDemo':
                   return <PhoneDemo key={index} {...component} />
+                case 'browserDemo':
+                  return <BrowserDemo key={index} {...component} />
                 case 'roleResults':
                   return <RoleResults key={index} {...component} />
                 default:
