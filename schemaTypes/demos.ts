@@ -11,6 +11,7 @@ import {defineField} from 'sanity'
 export const DEMOS = [
   {title: 'KRFI: Residential landing page', value: '/krfi-demo'},
   {title: 'KRFI: Residential products page', value: '/krfi-demo/products'},
+  {title: 'KRFI: Buy to let products page', value: '/krfi-demo/buy-to-let'},
   {title: 'Refuel Energy: Home page', value: '/refuel-demo'},
   {title: 'Refuel Energy: About page', value: '/refuel-demo/about'},
   {title: 'Refuel Energy: Services page', value: '/refuel-demo/services'},

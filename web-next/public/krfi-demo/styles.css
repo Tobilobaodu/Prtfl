@@ -1384,6 +1384,273 @@ th[aria-sort] .sort-btn .icon {
   height: 60px;
 }
 
+/* ── Buy to let page ──
+   Same parts as the residential pages, in navy instead of raspberry: the
+   page body and the side tab take navy as their accent. The header keeps
+   its raspberry tab hover. */
+
+.btl-page main,
+.btl-page .help-panel,
+.btl-page .need-help {
+  --raspberry: var(--navy);
+}
+
+/* The open section gets a brush stroke under it. */
+.btl-page .main-nav a[aria-current="page"] {
+  position: relative;
+}
+
+.btl-page .main-nav a[aria-current="page"]::after {
+  content: "";
+  position: absolute;
+  left: 18px;
+  right: 18px;
+  bottom: 14px;
+  height: 6px;
+  border-bottom: 3px solid #6d86a8;
+  border-radius: 0 0 50% 50% / 0 0 6px 6px;
+  transform: rotate(-1.5deg);
+  pointer-events: none;
+}
+
+.btl-page .main-nav a.is-open::after {
+  display: none;
+}
+
+.btl-page .hero {
+  background: #ebebeb;
+}
+
+.btl-page .hero-copy {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.btl-title {
+  font-size: clamp(32px, 3.4vw, 41px);
+  font-weight: 400;
+  text-align: center;
+}
+
+.btl-title .script {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 1.45em;
+  line-height: 1.15;
+}
+
+.btl-page .hero-text {
+  max-width: 420px;
+  color: var(--ink);
+}
+
+.btl-page .stat .icon {
+  width: 52px;
+  height: 52px;
+}
+
+.btl-page .features {
+  padding-top: 40px;
+}
+
+/* Limited edition | Standard */
+
+.range-switch {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 32px;
+  margin-bottom: 30px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--navy);
+}
+
+.switch {
+  position: relative;
+  width: 72px;
+  height: 34px;
+  border: 2px solid var(--navy);
+  border-radius: 999px;
+}
+
+.switch::before {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--navy);
+  transition: transform 0.2s ease;
+}
+
+.switch[aria-checked="true"]::before {
+  transform: translateX(38px);
+}
+
+.btl-products {
+  padding-top: 36px;
+}
+
+.btl-table .row td {
+  background: #fafafa;
+}
+
+.btl-table .row + .row td,
+.btl-table .detail-row + .row td {
+  border-top: 8px solid #fff;
+}
+
+.btl-table thead th:last-child {
+  text-align: right;
+  padding-right: 12px;
+}
+
+.btl-table .cell-action {
+  text-align: right;
+}
+
+.btl-detail {
+  padding: 28px 44px 0;
+}
+
+.btl-detail .detail-code {
+  font-size: 13.5px;
+  color: var(--navy);
+}
+
+.btl-detail .detail-close {
+  top: 26px;
+  right: 22px;
+  background: var(--navy);
+  color: #fff;
+}
+
+.btl-facts {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 22px 12px;
+  margin: 26px 0 36px;
+  text-align: center;
+}
+
+.btl-facts div {
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.3;
+  color: var(--navy);
+}
+
+.btl-facts span {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 10px;
+  color: var(--ink-soft);
+}
+
+.credit-grid {
+  margin: 0 -44px;
+  font-size: 11.5px;
+  font-weight: 400;
+}
+
+.credit-head,
+.credit-body {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  text-align: center;
+}
+
+.credit-head {
+  background: var(--navy);
+  color: #fff;
+  font-weight: 500;
+}
+
+.credit-head span,
+.credit-body span {
+  padding: 13px 8px;
+}
+
+.credit-body {
+  background: #fafafa;
+}
+
+.credit-profile {
+  padding: 18px 0 10px;
+}
+
+.credit-profile h3 {
+  margin: 0 0 14px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--navy);
+}
+
+.credit-profile p,
+.credit-profile ul {
+  margin: 0 0 8px;
+  font-size: 12.5px;
+  line-height: 1.7;
+}
+
+.credit-profile ul {
+  padding: 0;
+  list-style: none;
+}
+
+.credit-profile li::before {
+  content: "• ";
+}
+
+.credit-profile .credit-links {
+  margin-top: 26px;
+}
+
+.credit-profile a {
+  color: var(--navy);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.credit-profile a:hover {
+  text-decoration: underline;
+}
+
+.btl-page .revert {
+  margin-top: 28px;
+  padding: 0 72px 0 14px;
+}
+
+.btl-page .btn-apply {
+  padding: 9px 30px;
+  font-size: 14px;
+}
+
+/* An open client type sits on a grey card. */
+.btl-page .acc-trigger[aria-expanded="true"] {
+  border-bottom: 0;
+}
+
+.btl-page .acc-panel {
+  padding: 18px 24px 44px;
+  background: #eef0f3;
+  color: var(--ink);
+}
+
+.btl-page .acc-panel ul {
+  margin: 0;
+  padding-left: 18px;
+  line-height: 2;
+}
+
+.btl-page .note-inner {
+  margin-left: var(--gutter);
+}
+
 /* ── Tablet ── */
 
 @media (max-width: 1100px) {
@@ -1396,7 +1663,8 @@ th[aria-sort] .sort-btn .icon {
     row-gap: 36px;
   }
 
-  .detail-grid {
+  .detail-grid,
+  .btl-facts {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
@@ -1697,6 +1965,53 @@ th[aria-sort] .sort-btn .icon {
 
   .note-inner {
     margin-left: var(--gutter);
+  }
+
+  /* Buy to let page */
+
+  .range-switch {
+    gap: 16px;
+    font-size: 14px;
+  }
+
+  .btl-table .row + .row td,
+  .btl-table .detail-row + .row td {
+    border-top: 0;
+  }
+
+  .btl-table .row td,
+  .btl-table .row:nth-of-type(4n + 1) td {
+    background: none;
+  }
+
+  .btl-table .cell-action {
+    text-align: left;
+  }
+
+  .btl-detail {
+    padding: 22px 16px 0;
+  }
+
+  .btl-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .credit-grid {
+    margin: 0 -16px;
+  }
+
+  .credit-head,
+  .credit-body {
+    font-size: 10.5px;
+  }
+
+  .credit-head span,
+  .credit-body span {
+    padding: 11px 4px;
+  }
+
+  .btl-page .revert {
+    padding: 0;
   }
 }
 

@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Buy to let products – KRFI design demo</title>
+  <meta name="description" content="A working HTML build of the Kent Reliance for Intermediaries buy to let products page, designed by Tobiloba Odu.">
+  <!-- A portfolio demo, not the live site: keep it out of search results. -->
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap">
+  <link rel="stylesheet" href="/krfi-demo/styles.css">
+</head>
+<body class="btl-page">
+
+  <div class="demo-bar">
+    Design demo by Tobiloba Odu. This is not the live Kent Reliance site.
+    <a href="/">Back to portfolio</a>
+  </div>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="logo" href="/krfi-demo">
+        <span class="logo-word"><span>Kent</span>Reliance</span>
+        <span class="logo-sub">for Intermediaries</span>
+      </a>
+
+      <nav class="utility-nav" aria-label="Utility">
+        <a href="#">About us</a>
+        <a href="#">BDM finder</a>
+        <a href="#">Conveyancing</a>
+        <a href="#">Contact us</a>
+        <span class="divider" aria-hidden="true"></span>
+        <a class="strong" href="#">Login</a>
+        <a class="strong" href="#">Register</a>
+      </nav>
+
+      <button class="menu-toggle" type="button" aria-expanded="false">
+        <svg class="icon" aria-hidden="true"><use href="/krfi-demo/icons.svg#menu"></use></svg>
+        <span class="visually-hidden">Open menu</span>
+      </button>
+
+      <nav class="main-nav" aria-label="Main">
+        <a href="/krfi-demo/buy-to-let" aria-current="page" data-mega="btl">Buy to let <svg class="icon" aria-hidden="true"><use href="/krfi-demo/icons.svg#chevron"></use></svg></a>
+        <a href="/krfi-demo" data-mega="res">Residential <svg class="icon" aria-hidden="true"><use href="/krfi-demo/icons.svg#chevron"></use></svg></a>
+      </nav>
+    </div>
+  </header>
+
+  <aside class="help-panel" aria-label="Help for brokers">
+    <button class="help-toggle" type="button" aria-expanded="false" aria-controls="help-links">
+      Want to know more about how we can help your clients?
+      <svg class="icon" aria-hidden="true"><use href="/krfi-demo/icons.svg#plus"></use></svg>
+    </button>
+    <ul class="help-links" id="help-links">
+      <li><a href="#"><svg class="icon" aria-hidden="true"><use href="/krfi-demo/icons.svg#sp-download"></use></svg>Download product guide</a></li>
+      <li><a href="#"><svg class="icon" aria-hidden="true"><use href="/krfi-demo/icons.svg#sp-criteria"></use></svg>Buy to let criteria</a></li>
+      <li><a href="#"><svg class="icon" aria-hidden="true"><use href="/krfi-demo/icons.svg#sp-calculator"></use></svg>Buy to let calculator</a></li>
+      <li><a href="#"><svg class="icon" aria-hidden="true"><use href="/krfi-demo/icons.svg#sp-value"></use></svg>Fair Value Assessment</a></li>
+      <li><a href="#"><svg class="icon" aria-hidden="true"><use href="/krfi-demo/icons.svg#sp-bdm"></use></svg>Find a Local BDM</a></li>
+    </ul>
+    <div class="help-close-row">
+      <button class="help-close" type="button">
+        <svg class="icon" aria-hidden="true"><use href="/krfi-demo/icons.svg#close"></use></svg>
+        <span class="visually-hidden">Close help</span>
+      </button>
+    </div>
+  </aside>
+
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <h1 class="hero-title btl-title"><span class="script">Buy to let</span> mortgage products</h1>
+        <p class="hero-text">Our latest products are shown below and our BDMs are more than happy to discuss your case details with you.</p>
+        <div class="hero-stats">
+          <p class="stat">
+            <svg class="icon" aria-hidden="true"><use href="/krfi-demo/icons.svg#percent"></use></svg>
+            Rates from <strong>4.89%</strong>
+          </p>
+          <p class="stat">
+            <svg class="icon" aria-hidden="true"><use href="/krfi-demo/icons.svg#pie"></use></svg>
+            Up to <strong>75% LTV</strong>
+          </p>
+        </div>
+      </div>
+      <div class="hero-media">
+        <!-- Stand-in photo: the design uses a furnished living room. -->
+        <img src="/krfi-demo/img/hero-couple.jpg" alt="A furnished living room in a rental home" width="1600" height="1288">
+        <button class="need-help" type="button" aria-expanded="false" aria-controls="help-links">
+          <svg class="icon" aria-hidden="true"><use href="/krfi-demo/icons.svg#plus"></use></svg>
+          Need help?
+        </button>
+      </div>
+    </section>
+
+    <section class="features" aria-label="Product features">
+      <p class="feature">
+        <svg class="icon" aria-hidden="true"><use href="/krfi-demo/icons.svg#clipboard"></use></svg>
+        HMOs up to 20 bedrooms &amp; MUFBs with up to 10 units accepted
+      </p>
+      <p class="feature">
+        <svg class="icon" aria-hidden="true"><use href="/krfi-demo/icons.svg#moneybag"></use></svg>
+        No maximum loan amount
+      </p>
+      <p class="feature">
+        <svg class="icon" aria-hidden="true"><use href="/krfi-demo/icons.svg#calendar"></use></svg>
+        £75,000 minimum property value
+      </p>
+      <p class="feature">
+        <svg class="icon" aria-hidden="true"><use href="/krfi-demo/icons.svg#house"></use></svg>
+        £50,000 minimum loan amount
+      </p>
+    </section>
+
+    <section class="wrap products btl-products" aria-labelledby="products-caption">
+      <div class="range-switch">
+        <span id="range-limited">Limited edition</span>
+        <button class="switch" type="button" role="switch" aria-checked="false" aria-labelledby="range-standard">
+          <span class="visually-hidden">Show standard products</span>
+        </button>
+        <span id="range-standard">Standard</span>
+      </div>
+
+      <table class="products-table btl-table">
+        <caption id="products-caption" class="visually-hidden">Buy to let mortgage products, limited edition range. Sample data for the demo.</caption>
+        <thead>
+          <tr>
+            <th scope="col"><button class="sort-btn" type="button" data-sort="ltv">LTV <svg class="icon" aria-hidden="true"><use href="/krfi-demo/icons.svg#sort"></use></svg></button></th>
+            <th scope="col"><button class="sort-btn" type="button" data-sort="type">Mortgage Type <svg class="icon" aria-hidden="true"><use href="/krfi-demo/icons.svg#sort"></use></svg></button></th>
+            <th scope="col"><button class="sort-btn" type="button" data-sort="term">Term <svg class="icon" aria-hidden="true"><use href="/krfi-demo/icons.svg#sort"></use></svg></button></th>
+            <th scope="col"><button class="sort-btn" type="button" data-sort="rate">Initial Rate <svg class="icon" aria-hidden="true"><use href="/krfi-demo/icons.svg#sort"></use></svg></button></th>
+            <th scope="col"><button class="sort-btn" type="button" data-sort="fee">Product Fee <svg class="icon" aria-hidden="true"><use href="/krfi-demo/icons.svg#sort"></use></svg></button></th>
+            <th scope="col" class="static">ERC</th>
+            <th scope="col" class="static">Product code</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+
+      <div class="revert">
+        <p>Revert rate :&nbsp; BBR + 3.25% Bank of England Base Rate (BBR): 5.25%</p>
+        <a class="btn-apply" href="#">Apply <svg class="icon" aria-hidden="true"><use href="/krfi-demo/icons.svg#arrow-right"></use></svg></a>
+      </div>
+    </section>
+
+    <section class="wrap help-section">
+      <div class="help-copy">
+        <h2 class="help-title"><span class="script">Here to help,</span> whatever the case</h2>
+        <p>We know that every buy to let case is different and while some lenders may not be able to help, we see the potential. Our strength lies in our flexible, common-sense approach with a willingness to consider cases that fall outside of standard criteria.</p>
+
+        <div class="accordion">
+          <div class="acc-item">
+            <h3 style="margin:0">
+              <button class="acc-trigger" type="button" aria-expanded="true" aria-controls="acc-1">
+                <svg class="star" aria-hidden="true"><use href="/krfi-demo/icons.svg#star"></use></svg>
+                Personal ownership landlords
+                <svg class="chev" aria-hidden="true"><use href="/krfi-demo/icons.svg#chevron"></use></svg>
+              </button>
+            </h3>
+            <div class="acc-panel" id="acc-1">
+              <ul>
+                <li>We accept consumer buy to let applications</li>
+                <li>We don’t require experienced landlords to have their own residential property</li>
+              </ul>
+            </div>
+          </div>
+          <div class="acc-item">
+            <h3 style="margin:0">
+              <button class="acc-trigger" type="button" aria-expanded="false" aria-controls="acc-2">
+                <svg class="star" aria-hidden="true"><use href="/krfi-demo/icons.svg#star"></use></svg>
+                First-time landlords
+                <svg class="chev" aria-hidden="true"><use href="/krfi-demo/icons.svg#chevron"></use></svg>
+              </button>
+            </h3>
+            <div class="acc-panel" id="acc-2" hidden><p>Demo content: criteria for first-time landlords go here.</p></div>
+          </div>
+          <div class="acc-item">
+            <h3 style="margin:0">
+              <button class="acc-trigger" type="button" aria-expanded="false" aria-controls="acc-3">
+                <svg class="star" aria-hidden="true"><use href="/krfi-demo/icons.svg#star"></use></svg>
+                Limited company landlords
+                <svg class="chev" aria-hidden="true"><use href="/krfi-demo/icons.svg#chevron"></use></svg>
+              </button>
+            </h3>
+            <div class="acc-panel" id="acc-3" hidden><p>Demo content: criteria for limited company landlords go here.</p></div>
+          </div>
+          <div class="acc-item">
+            <h3 style="margin:0">
+              <button class="acc-trigger" type="button" aria-expanded="false" aria-controls="acc-4">
+                <svg class="star" aria-hidden="true"><use href="/krfi-demo/icons.svg#star"></use></svg>
+                Portfolio landlords
+                <svg class="chev" aria-hidden="true"><use href="/krfi-demo/icons.svg#chevron"></use></svg>
+              </button>
+            </h3>
+            <div class="acc-panel" id="acc-4" hidden><p>Demo content: criteria for portfolio landlords go here.</p></div>
+          </div>
+          <div class="acc-item">
+            <h3 style="margin:0">
+              <button class="acc-trigger" type="button" aria-expanded="false" aria-controls="acc-5">
+                <svg class="star" aria-hidden="true"><use href="/krfi-demo/icons.svg#star"></use></svg>
+                HMO/MUFB landlords
+                <svg class="chev" aria-hidden="true"><use href="/krfi-demo/icons.svg#chevron"></use></svg>
+              </button>
+            </h3>
+            <div class="acc-panel" id="acc-5" hidden><p>Demo content: criteria for HMO and MUFB landlords go here.</p></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stand-in photos: the design uses landlords, tenants and agents. -->
+      <div class="mosaic">
+        <img class="m1" src="/krfi-demo/img/case-musician.jpg" alt="" loading="lazy">
+        <img class="m2" src="/krfi-demo/img/case-designer.jpg" alt="" loading="lazy">
+        <img class="m3" src="/krfi-demo/img/case-business.jpg" alt="" loading="lazy">
+        <img class="m4" src="/krfi-demo/img/case-chef.jpg" alt="" loading="lazy">
+        <img class="m5" src="/krfi-demo/img/case-nurse.jpg" alt="" loading="lazy">
+      </div>
+    </section>
+
+    <section class="note">
+      <div class="note-inner">
+        <h2>Terms and conditions</h2>
+        <p>At the end of any initial deal, the interest rate will revert to the Bank of England Base Rate (BBR) tracker. All of our BBR products have a floor.</p>
+        <div id="terms-more" hidden>
+          <p>Demo content: the full terms and conditions go here.</p>
+        </div>
+        <button class="see-more" type="button" aria-expanded="false" aria-controls="terms-more">See more <svg class="icon" aria-hidden="true"><use href="/krfi-demo/icons.svg#chevron"></use></svg></button>
+      </div>
+    </section>
+
+    <div class="spacer"></div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <ul class="footer-links">
+        <li><a href="#">Homes for Ukraine</a></li>
+        <li><a href="#">Online criteria guide</a></li>
+        <li><a href="#">Insights and events</a></li>
+        <li><a href="#">FAQs</a></li>
+        <li><a href="#">Vulnerable customers</a></li>
+        <li><a href="#">Cookies policy</a></li>
+        <li><a href="#">Terms and Conditions</a></li>
+        <li><a href="#">Privacy policy</a></li>
+        <li><a href="#">Modern slavery statement</a></li>
+        <li><a href="#">Site map</a></li>
+      </ul>
+
+      <div class="footer-badges">
+        <span class="badge-etech">eTech</span>
+        <div class="social">
+          <a class="badge-square badge-tw" href="#" aria-label="Twitter">
+            <svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M22 5.9c-.7.3-1.5.5-2.4.6.9-.5 1.5-1.3 1.8-2.3-.8.5-1.7.8-2.6 1-1.6-1.7-4.4-1.5-5.9.3-.7.9-1 2.1-.8 3.2-3.3-.2-6.4-1.7-8.5-4.3-1.1 1.9-.5 4.3 1.3 5.5-.7 0-1.3-.2-1.9-.5 0 2 1.4 3.7 3.3 4.1-.6.2-1.2.2-1.9.1.5 1.7 2.1 2.9 3.9 2.9-1.7 1.4-3.9 2-6.1 1.8 1.9 1.2 4.1 1.9 6.4 1.9 7.7 0 12-6.5 11.8-12.4.8-.6 1.5-1.3 2-2.1z"/></svg>
+          </a>
+          <a class="badge-square badge-in" href="#" aria-label="LinkedIn">in</a>
+        </div>
+        <div class="badge-yana" aria-label="Proudly supporting You Are Not Alone">
+          <div class="yana-top"><span>HM Government</span><span>Proudly supporting<br><span class="yana-tag">#YouAreNotAlone</span></span></div>
+          <div class="yana-foot">Find support at: gov.uk/domestic-abuse</div>
+        </div>
+      </div>
+
+      <div class="legal">
+        <p>© OSB Group PLC 2023</p>
+        <p>krbs, Kent Reliance Banking Services and Kent Reliance are trading names of OneSavings Bank plc. Registered in England and Wales (company number 7312896). Registered office: Reliance House, Sun Pier, Chatham, Kent, ME4 4ET. OneSavings Bank plc is authorised by the Prudential Regulation Authority and regulated by the Financial Conduct Authority and the Prudential Regulation Authority (registered number 530504). We subscribe to the Financial Services Compensation Scheme and the Financial Ombudsman Service.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/krfi-demo/script.js" type="module"></script>
+</body>
+</html>

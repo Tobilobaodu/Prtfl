@@ -31,7 +31,7 @@ if (header && menuToggle) {
 const MEGA = {
   btl: [
     { name: 'Products', button: 'View products', pages: [
-      { name: 'Buy to let mortgages', title: 'Buy to let mortgages:',
+      { name: 'Buy to let mortgages', href: '/krfi-demo/buy-to-let', title: 'Buy to let mortgages:',
         points: ['Up to 75% LTV available', 'Applications in individual name', 'Maximum loan £3m'] },
       { name: 'Buy to let product transfer',
         points: ['New mortgage products for existing customers', 'Online submission available for some accounts', 'No underwriting assessment required'] },
@@ -395,7 +395,7 @@ if (tablist) {
 
 /* ── Products table ── */
 
-const table = document.querySelector('.products-table')
+const table = document.querySelector('.products-table:not(.btl-table)')
 if (table) {
   // Demo data: the shape and ranges of the design, not live products.
   const products = [
@@ -513,6 +513,149 @@ if (table) {
   loadMore.addEventListener('click', () => {
     shown = products.length
     render()
+  })
+
+  render()
+}
+
+/* ── Buy to let products table ──
+   Two ranges behind the switch above the table. Each product opens to its
+   loan facts, then the credit profile it accepts. */
+
+const btlTable = document.querySelector('.btl-table')
+if (btlTable) {
+  const BBR = 5.25
+  // Demo data: the shape and ranges of the design, not live products.
+  const RANGES = {
+    limited: [
+      { ltv: 70, type: 'Fixed', term: 2, rate: 4.59, fee: 5 },
+      { ltv: 70, type: 'Fixed', term: 5, rate: 5.09, fee: 7 },
+      { ltv: 75, type: 'Tracker', term: 2, rate: 5.49, fee: 3 },
+    ],
+    standard: [
+      { ltv: 75, type: 'Fixed', term: 2, rate: 4.89, fee: 3 },
+      { ltv: 65, type: 'Fixed', term: 2, rate: 4.99, fee: 2 },
+      { ltv: 75, type: 'Fixed', term: 5, rate: 5.29, fee: 3 },
+      { ltv: 70, type: 'Tracker', term: 2, rate: 5.39, fee: 2 },
+      { ltv: 60, type: 'Fixed', term: 5, rate: 5.04, fee: 5 },
+    ],
+  }
+  let code = 1647
+  for (const list of Object.values(RANGES)) {
+    list.forEach((p, i) => { p.code = `0${code++} KSHO${2007 + i}` })
+  }
+
+  const tbody = btlTable.querySelector('tbody')
+  const caption = btlTable.querySelector('caption')
+  const toggle = document.querySelector('.range-switch .switch')
+  let range = 'limited'
+  let sort = { key: null, dir: 1 }
+
+  const rateFact = (p) => p.type === 'Tracker'
+    ? `<div><span>Tracker</span>BBR +${(p.rate - BBR).toFixed(2)}%</div>`
+    : `<div><span>Fixed for</span>${p.term} years</div>`
+
+  const detail = (p, id) => `
+    <tr class="detail-row" id="${id}" hidden>
+      <td colspan="7">
+        <div class="detail btl-detail">
+          <p class="detail-code">Product : ${p.code}</p>
+          <button class="detail-close" type="button" data-close="${id}">
+            ${icon('close')}<span class="visually-hidden">Close product details</span>
+          </button>
+          <div class="btl-facts">
+            <div><span>Minimum loan</span>£50,000</div>
+            <div><span>Maximum loan</span>Unlimited</div>
+            ${rateFact(p)}
+            <div><span>Term</span>5-35 years</div>
+            <div><span>ERC</span>Year one : 1%<br>Year two : 1%</div>
+            <div><span>Maximum no. of applicants</span>4</div>
+          </div>
+          <div class="credit-grid" role="table" aria-label="Credit history accepted">
+            <div role="row" class="credit-head">
+              <span role="columnheader">CCJs</span><span role="columnheader">Default</span>
+              <span role="columnheader">Secured arrears</span><span role="columnheader">Unsecured arrears</span>
+            </div>
+            <div role="row" class="credit-body">
+              <span role="cell">0 in 36*</span><span role="cell">0 in 36*</span>
+              <span role="cell">0 in 12</span><span role="cell">Not counted</span>
+            </div>
+          </div>
+          <div class="credit-profile">
+            <h3>Acceptable credit profile</h3>
+            <p>*The restrictions may not apply where one of the following applies:</p>
+            <ul>
+              <li>All CCJs/defaults were registered more than three years ago and satisfied prior to mortgage application</li>
+              <li>All CCJs/defaults were satisfied more than 12 months prior to application regardless of date of registration</li>
+              <li>All CCJs/defaults in aggregate amount to less than £300, regardless of date of registration, and satisfied prior to mortgage application</li>
+            </ul>
+            <p class="credit-links"><a href="#">View our product flyer</a></p>
+            <p>And there’s more… take a look at our <a href="#">online criteria guide here.</a></p>
+          </div>
+        </div>
+      </td>
+    </tr>`
+
+  const render = () => {
+    const list = [...RANGES[range]]
+    if (sort.key) {
+      list.sort((a, b) =>
+        a[sort.key] < b[sort.key] ? -sort.dir : a[sort.key] > b[sort.key] ? sort.dir : 0)
+    }
+    tbody.innerHTML = list.map((p) => {
+      const id = `detail-${p.code.replace(/\s/g, '')}`
+      return `
+        <tr class="row">
+          <td data-label="LTV">${p.ltv}%</td>
+          <td data-label="Mortgage type">${p.type}</td>
+          <td data-label="Term">${p.term} years</td>
+          <td data-label="Initial rate">${p.rate.toFixed(2)}%</td>
+          <td data-label="Product fee">${p.fee}%</td>
+          <td data-label="ERC">Yes</td>
+          <td class="cell-action">
+            <button class="details-btn" type="button" aria-expanded="false" aria-controls="${id}">
+              Show details ${icon('chevron')}
+            </button>
+          </td>
+        </tr>${detail(p, id)}`
+    }).join('')
+    caption.textContent =
+      `Buy to let mortgage products, ${range === 'limited' ? 'limited edition' : 'standard'} range. Sample data for the demo.`
+  }
+
+  toggle.addEventListener('click', () => {
+    const standard = toggle.getAttribute('aria-checked') !== 'true'
+    toggle.setAttribute('aria-checked', String(standard))
+    range = standard ? 'standard' : 'limited'
+    render()
+  })
+
+  tbody.addEventListener('click', (e) => {
+    const btn = e.target.closest('.details-btn')
+    const close = e.target.closest('[data-close]')
+    if (btn) {
+      const open = btn.getAttribute('aria-expanded') === 'true'
+      btn.setAttribute('aria-expanded', String(!open))
+      btn.firstChild.textContent = open ? 'Show details ' : 'Hide details '
+      document.getElementById(btn.getAttribute('aria-controls')).hidden = open
+    } else if (close) {
+      const id = close.dataset.close
+      document.getElementById(id).hidden = true
+      const trigger = tbody.querySelector(`[aria-controls="${id}"]`)
+      trigger.setAttribute('aria-expanded', 'false')
+      trigger.firstChild.textContent = 'Show details '
+      trigger.focus()
+    }
+  })
+
+  btlTable.querySelectorAll('.sort-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const key = btn.dataset.sort
+      sort = { key, dir: sort.key === key ? -sort.dir : 1 }
+      btlTable.querySelectorAll('th[aria-sort]').forEach((th) => th.removeAttribute('aria-sort'))
+      btn.closest('th').setAttribute('aria-sort', sort.dir === 1 ? 'ascending' : 'descending')
+      render()
+    })
   })
 
   render()
