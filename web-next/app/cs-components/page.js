@@ -56,6 +56,7 @@ const PHONE_NOTES = [
   { target: "sheet", side: "right", title: "Bottom sheets", text: "Actions open in a sheet, so people never lose their place." },
 ]
 import SpacingGuides from "./SpacingGuides"
+import DemoPromptPicker from "./DemoPromptPicker"
 
 /**
  * Working page for reviewing every case-study component, and the spacing
@@ -583,6 +584,10 @@ export default async function CsComponentsPage() {
                 />
               </Item>
 
+              <Item type="demoPrompt" note="Switch the alignment: the same choice as the Alignment field in the Studio">
+                <DemoPromptPicker text="Open the KRFI prototype" demo="/krfi-demo/buy-to-let" />
+              </Item>
+
               <Item type="processFlow">
                 <ProcessFlow
                   title="How every line got to the page"
@@ -624,6 +629,48 @@ export default async function CsComponentsPage() {
            escape. */
         .cs-demo-item {
           display: flow-root;
+        }
+
+        /* ── Demo Prompt alignment switch (DemoPromptPicker.js) ── */
+        .cs-align-demo {
+          position: relative;
+        }
+
+        .cs-align-switch {
+          display: inline-flex;
+          margin-bottom: 16px;
+          border: 1px solid var(--black-pitch-nah);
+          font-family: var(--font-nhd);
+        }
+
+        .cs-align-switch button {
+          padding: 6px 12px;
+          border: 0;
+          background: transparent;
+          color: var(--black-pitch-nah);
+          font: inherit;
+          font-size: 13px;
+          cursor: pointer;
+        }
+
+        .cs-align-switch button + button {
+          border-left: 1px solid var(--black-pitch-nah);
+        }
+
+        .cs-align-switch button[aria-checked="true"] {
+          background: var(--black-pitch-nah);
+          color: #fff;
+        }
+
+        /* Wide screens: in the left margin, under the component's label, so
+           the wrapper's box is just the block. */
+        @media (min-width: 1200px) {
+          .cs-align-switch {
+            position: absolute;
+            top: 48px;
+            right: calc(100% + 24px);
+            margin: 0;
+          }
         }
 
         /* ── Spacing guides (SpacingGuides.js) ── */

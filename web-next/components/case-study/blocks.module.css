@@ -1693,3 +1693,81 @@ a.cta:hover {
     right: 0;
   }
 }
+
+/* ════════════════════════════════════════
+   DemoPrompt
+   ════════════════════════════════════════ */
+
+/* data-align moves everything together: the text alignment and, through
+   align-items, the button. */
+.demoPrompt {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.demoPrompt[data-align="left"] {
+  align-items: flex-start;
+  text-align: left;
+}
+
+.demoPrompt[data-align="right"] {
+  align-items: flex-end;
+  text-align: right;
+}
+
+.demoPromptHeading {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.5px;
+}
+
+.demoPromptText {
+  margin: 12px 0 0;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+/* Dark button with the accent block offset down and to the left behind it.
+   The shadow is a box-shadow, so it moves with the button and needs no
+   extra element. */
+.demoPromptButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  min-width: 153px;
+  min-height: 45px;
+  margin-top: 20px;
+  /* Room for the shadow, which sits 3px outside the button's left edge. */
+  margin-left: 3px;
+  padding: 0 18px;
+  background: var(--black-nue-ish-black);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+  text-decoration: none;
+  box-shadow: -3px 3px 0 var(--accent);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.demoPromptButton:hover {
+  transform: translate(2px, -2px);
+  box-shadow: -5px 5px 0 var(--accent);
+}
+
+.demoPromptButton:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .demoPromptButton {
+    transition: none;
+  }
+}

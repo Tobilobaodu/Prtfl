@@ -36,6 +36,7 @@ import {
   LiveDemoLink,
   PhoneDemo,
   BrowserDemo,
+  DemoPrompt,
   RoleResults,
   HierarchyDiagram,
 } from "./case-study"
@@ -959,6 +960,8 @@ export default function CaseStudyContent({
                   return <PhoneDemo key={index} {...component} />
                 case 'browserDemo':
                   return <BrowserDemo key={index} {...component} />
+                case 'demoPrompt':
+                  return <DemoPrompt key={index} {...component} />
                 case 'roleResults':
                   return <RoleResults key={index} {...component} />
                 default:

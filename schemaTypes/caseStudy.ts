@@ -63,6 +63,7 @@ export default defineType({
         { type: 'liveDemoLink' },
         { type: 'phoneDemo' },
         { type: 'browserDemo' },
+        { type: 'demoPrompt' },
         { type: 'roleResults' },
       ],
       validation: (Rule) =>
