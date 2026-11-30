@@ -58,6 +58,8 @@ const nextConfig = {
       { source: '/refuel-demo/services', destination: '/refuel-demo/services.html' },
       { source: '/refuel-demo/contact', destination: '/refuel-demo/contact.html' },
       { source: '/motongen-demo', destination: '/motongen-demo/index.html' },
+      { source: '/motomi-demo', destination: '/motomi-demo/index.html' },
+      { source: '/motomi-demo/:page(about|auto-repairs|generators|engine-rebuild|car-care|contact)', destination: '/motomi-demo/:page.html' },
       { source: '/motongen-demo/:page(about|gearbox|axles|engine|academy|installer|contact)', destination: '/motongen-demo/:page.html' },
       { source: '/sample-app-demo', destination: '/sample-app-demo/index.html' },
     ]

@@ -314,36 +314,151 @@ if (panel) {
   })
 }
 
-/* ── Carousel: the active slide sits in the middle, its neighbours peek in ── */
+/* ── Carousel: the active slide sits in the middle, its neighbours peek in ──
+ *
+ * Two copies of the slides at each end sit either side of the real ones, so
+ * the neighbours that peek in on wide screens are always there and Next on the
+ * last slide carries on to the first instead of rewinding across them all.
+ * Once a move lands on a copy, the track jumps (unanimated) to the matching
+ * real slide, which looks identical.
+ *
+ * The track also follows a finger or mouse drag; letting go moves on a slide
+ * if the drag went far or fast enough, otherwise it settles back.
+ */
 
 const carousel = document.querySelector('.carousel')
 if (carousel) {
   const track = carousel.querySelector('.carousel-track')
   const slides = [...track.children]
+  const n = slides.length
   const status = carousel.querySelector('[aria-live]')
-  let index = 0
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
+  const CLONES = 2
 
-  const show = (i) => {
-    index = (i + slides.length) % slides.length
-    slides.forEach((s, n) => {
-      const active = n === index
-      s.classList.toggle('is-active', active)
-      s.setAttribute('aria-hidden', String(!active))
-      s.querySelectorAll('a').forEach((a) => (a.tabIndex = active ? 0 : -1))
-    })
-    // Centre the active slide in the viewport of the carousel.
-    const slide = slides[index]
-    // offsetLeft is measured from the page, so subtract the track's own left edge.
-    const left = slide.offsetLeft - track.offsetLeft
-    const offset = left - (carousel.clientWidth - slide.offsetWidth) / 2
-    track.style.transform = `translateX(${-offset}px)`
-    status.textContent = `Slide ${index + 1} of ${slides.length}`
+  const copy = (slide) => {
+    const c = slide.cloneNode(true)
+    c.classList.add('is-clone')
+    c.setAttribute('aria-hidden', 'true')
+    c.querySelectorAll('a').forEach((a) => (a.tabIndex = -1))
+    return c
+  }
+  track.prepend(...slides.slice(-CLONES).map(copy))
+  track.append(...slides.slice(0, CLONES).map(copy))
+  const all = [...track.children]
+
+  let index = 0 // the real slide, 0 to n - 1
+  let pos = CLONES // its place in `all`, copies included
+
+  // How far to move the track to centre the slide at `p`. offsetLeft is
+  // measured from the page, so subtract the track's own left edge.
+  const offsetFor = (p) => {
+    const slide = all[p]
+    return slide.offsetLeft - track.offsetLeft - (carousel.clientWidth - slide.offsetWidth) / 2
   }
 
-  carousel.querySelector('[data-prev]').addEventListener('click', () => show(index - 1))
-  carousel.querySelector('[data-next]').addEventListener('click', () => show(index + 1))
-  window.addEventListener('resize', () => show(index))
-  show(1)
+  const setX = (x, animate) => {
+    track.style.transition = animate ? '' : 'none'
+    track.style.transform = `translateX(${-x}px)`
+  }
+
+  // A copy shows as active along with its real slide, so whichever is on
+  // screen looks right. Only real slides reach screen readers and tabbing.
+  const mark = () => {
+    all.forEach((slide, p) => {
+      const active = (((p - CLONES) % n) + n) % n === index
+      slide.classList.toggle('is-active', active)
+      if (slide.classList.contains('is-clone')) return
+      slide.setAttribute('aria-hidden', String(!active))
+      slide.querySelectorAll('a').forEach((a) => (a.tabIndex = active ? 0 : -1))
+    })
+  }
+
+  // Off a copy and onto its real slide, without animating.
+  const settle = () => {
+    if (pos >= CLONES && pos < CLONES + n) return
+    pos = index + CLONES
+    setX(offsetFor(pos), false)
+    void track.offsetWidth // apply the jump before any new transition starts
+  }
+
+  const go = (p, animate = true) => {
+    pos = Math.max(0, Math.min(all.length - 1, p))
+    index = (((pos - CLONES) % n) + n) % n
+    mark()
+    const smooth = animate && !reduced.matches
+    setX(offsetFor(pos), smooth)
+    if (!smooth) settle()
+    status.textContent = `Slide ${index + 1} of ${n}`
+  }
+
+  track.addEventListener('transitionend', (e) => {
+    if (e.target === track && e.propertyName === 'transform') settle()
+  })
+
+  const step = (by) => {
+    settle()
+    go(pos + by)
+  }
+  carousel.querySelector('[data-prev]').addEventListener('click', () => step(-1))
+  carousel.querySelector('[data-next]').addEventListener('click', () => step(1))
+  window.addEventListener('resize', () => setX(offsetFor(pos), false))
+
+  // Dragging. touch-action: pan-y in the CSS leaves vertical scrolling to
+  // the browser, and a mostly vertical gesture is ignored here.
+  let drag = null
+  let dragged = false
+
+  track.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return
+    settle()
+    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, from: offsetFor(pos), dx: 0, t: performance.now(), moving: false }
+  })
+
+  track.addEventListener('pointermove', (e) => {
+    if (!drag || e.pointerId !== drag.id) return
+    const dx = e.clientX - drag.x
+    const dy = e.clientY - drag.y
+    if (!drag.moving) {
+      if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return
+      if (Math.abs(dy) > Math.abs(dx)) {
+        drag = null
+        return
+      }
+      drag.moving = true
+      // Keeps the drag going if the pointer leaves the track. Optional:
+      // a pointer the browser no longer tracks throws, and the drag still works.
+      try {
+        track.setPointerCapture(e.pointerId)
+      } catch {
+        // Nothing to do: see above.
+      }
+      carousel.classList.add('is-dragging')
+    }
+    drag.dx = dx
+    setX(drag.from - dx, false)
+  })
+
+  const release = (e) => {
+    if (!drag || e.pointerId !== drag.id) return
+    const { dx, moving, t } = drag
+    drag = null
+    carousel.classList.remove('is-dragging')
+    if (!moving) return
+    dragged = true
+    setTimeout(() => (dragged = false))
+    const far = Math.abs(dx) > all[pos].offsetWidth * 0.2
+    const fast = Math.abs(dx) > 24 && Math.abs(dx) / (performance.now() - t) > 0.35
+    go(pos + (far || fast ? (dx < 0 ? 1 : -1) : 0))
+  }
+  track.addEventListener('pointerup', release)
+  track.addEventListener('pointercancel', release)
+
+  // A drag that starts on a button shouldn't also follow its link.
+  track.addEventListener('click', (e) => {
+    if (dragged) e.preventDefault()
+  }, true)
+
+  go(CLONES + 1, false)
 }
 
 /* ── Accordions (client types) ── */

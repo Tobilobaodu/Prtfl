@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My car care – Motomi design demo</title>
+  <meta name="description" content="A working HTML build of the Motomi car care page, designed by Tobiloba Odu.">
+  <!-- A portfolio demo, not the live site: keep it out of search results. -->
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Exo:wght@200;300&family=Open+Sans:wght@300;400;600;700&family=Titillium+Web:wght@400;600;700&display=swap">
+  <link rel="stylesheet" href="/motomi-demo/styles.css">
+  <script>document.documentElement.classList.add('js')</script>
+  <script src="/motomi-demo/script.js" defer></script>
+</head>
+<body>
+
+  <div class="demo-bar">
+    Design demo by Tobiloba Odu. This is not the live Motomi site.
+    <a href="/">Back to portfolio</a>
+  </div>
+
+  <div class="page">
+
+  <header class="site-header">
+    <a class="logo" href="/motomi-demo" aria-label="Motomi home">
+      <img src="/motomi-demo/img/logo.png" alt="" width="100" height="27">
+    </a>
+    <nav class="site-nav" id="site-nav" aria-label="Main">
+      <ul>
+        <li style="--i:0"><a href="/motomi-demo/about">About Motomi</a></li>
+        <li style="--i:1" class="has-menu">
+          <button type="button" class="services-toggle is-current" aria-expanded="false" aria-controls="services-menu">Our services <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M7 10l5 5 5-5z"/></svg></button>
+          <ul class="services-menu" id="services-menu">
+            <li><a href="/motomi-demo/auto-repairs">Auto repairs &amp; maintenance</a></li>
+            <li><a href="/motomi-demo/generators">Diesel &amp; power generator repairs</a></li>
+            <li><a href="/motomi-demo/engine-rebuild">Engine rebuild</a></li>
+            <li><a href="/motomi-demo/car-care" aria-current="page">My car care</a></li>
+          </ul>
+        </li>
+        <li style="--i:2"><a href="/motomi-demo/contact">Contact us</a></li>
+      </ul>
+    </nav>
+    <button class="btn" type="button" data-book="Free oil change">Get free oil change</button>
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
+      <span></span><span></span><span></span>
+      <span class="visually-hidden">Menu</span>
+    </button>
+  </header>
+
+  <main>
+    <section class="page-hero care-hero wrap" aria-labelledby="hero-title">
+      <div class="page-hero__text">
+        <h1 class="thin split-words" id="hero-title">My car care</h1>
+        <div class="lead" data-reveal style="--i:2">
+          <p>One of the most important aspects of car ownership is keeping up with routine maintenance. Checking your car for potential issues on a regular schedule can help maximize its safety, efficiency, and longevity.</p>
+          <p>Following are some recommendations from Motomi on a service schedule for your vehicle.</p>
+        </div>
+      </div>
+      <div class="page-hero__media" data-reveal="wipe"><img src="/motomi-demo/img/carcare-hero.jpg" alt="Someone polishing the headlight of a grey Suzuki" width="588" height="404" style="object-position:30% 50%"></div>
+      
+    <a class="scroll-down" href="#parts" aria-label="Scroll down">
+      <img src="/motomi-demo/img/scroll-down.svg" alt="" width="24" height="24">
+    </a>
+    </section>
+
+    <section class="care-map" id="parts" aria-labelledby="parts-title">
+      <div class="care-map__text" data-reveal>
+        <h2 id="parts-title">Service Part/Description</h2>
+        <p>It is important to note that the vehicle manufacturer’s maintenance recommendations and warranty requirements may differ, so consult your owner’s manual for additional information.</p>
+      </div>
+      <div class="care-map__car" data-reveal="fade">
+        <img src="/motomi-demo/img/carcare-diagram.jpg" alt="A cut-away diagram of an SUV with its service parts numbered" width="992" height="575">
+          <button class="marker" type="button" data-part="0" style="left:8.47%;top:49.04%;--delay:0.00s" aria-describedby="care-tip">1<span class="visually-hidden"> Headlights &amp; Small Bulbs: Inspect weekly</span></button>
+          <button class="marker" type="button" data-part="1" style="left:30.95%;top:51.83%;--delay:0.35s" aria-describedby="care-tip">2<span class="visually-hidden"> Battery: Check every 10,000 KMs</span></button>
+          <button class="marker" type="button" data-part="2" style="left:31.35%;top:69.04%;--delay:0.70s" aria-describedby="care-tip">3<span class="visually-hidden"> C-V Boots: Check every 6,000 KMs</span></button>
+          <button class="marker" type="button" data-part="3" style="left:79.54%;top:45.57%;--delay:1.05s" aria-describedby="care-tip">4<span class="visually-hidden"> Tire Rotation: Check every 10,000 KMs</span></button>
+          <button class="marker" type="button" data-part="4" style="left:78.12%;top:56.17%;--delay:1.40s" aria-describedby="care-tip">5<span class="visually-hidden"> Wheel Alignment: Check every 10,000 KMs</span></button>
+          <button class="marker" type="button" data-part="5" style="left:28.93%;top:32.87%;--delay:1.75s" aria-describedby="care-tip">6<span class="visually-hidden"> Wiper Blades: Inspect very 18,000 KMs</span></button>
+          <button class="marker" type="button" data-part="6" style="left:19.76%;top:48.17%;--delay:0.00s" aria-describedby="care-tip">7<span class="visually-hidden"> Engine service: Service every 3,000 KMs</span></button>
+          <button class="marker" type="button" data-part="7" style="left:36.90%;top:68.17%;--delay:0.35s" aria-describedby="care-tip">8<span class="visually-hidden"> Brakes: Inspect every 30,000 KMs</span></button>
+          <button class="marker" type="button" data-part="8" style="left:35.89%;top:55.30%;--delay:0.70s" aria-describedby="care-tip">9<span class="visually-hidden"> Suspension Parts: Inspect every 30,000 KMs</span></button>
+          <button class="marker" type="button" data-part="9" style="left:66.53%;top:43.83%;--delay:1.05s" aria-describedby="care-tip">10<span class="visually-hidden"> Exhaust Parts: Inspect every 20,000 KMs</span></button>
+          <button class="marker" type="button" data-part="10" style="left:53.33%;top:54.96%;--delay:1.40s" aria-describedby="care-tip">11<span class="visually-hidden"> Emission Service: Inspect every 18,000 KMs</span></button>
+          <button class="marker" type="button" data-part="11" style="left:48.69%;top:37.39%;--delay:1.75s" aria-describedby="care-tip">12<span class="visually-hidden"> Steering Parts: Inspect every 15,000 KMs</span></button>
+          <button class="marker" type="button" data-part="12" style="left:75.10%;top:36.52%;--delay:0.00s" aria-describedby="care-tip">13<span class="visually-hidden"> Shock Absorbers: Inspect every 20,000 KMs</span></button>
+          <button class="marker" type="button" data-part="13" style="left:23.19%;top:51.48%;--delay:0.35s" aria-describedby="care-tip">14<span class="visually-hidden"> Engine Tune-Up (Computer): Should be done every 30,000 KMs</span></button>
+          <button class="marker" type="button" data-part="14" style="left:27.92%;top:63.48%;--delay:0.70s" aria-describedby="care-tip">15<span class="visually-hidden"> Engine Tune-Up (Non Computer): Should be done every 18,000 KMs</span></button>
+          <button class="marker" type="button" data-part="15" style="left:57.06%;top:48.35%;--delay:1.05s" aria-describedby="care-tip">16<span class="visually-hidden"> C-V Joints: Inspect every 30,000 KMs</span></button>
+          <button class="marker" type="button" data-part="16" style="left:56.05%;top:64.35%;--delay:1.40s" aria-describedby="care-tip">17<span class="visually-hidden"> Cooling System Hoses: Inspect every 45,000 KMs or 36 months</span></button>
+          <button class="marker" type="button" data-part="17" style="left:14.92%;top:57.39%;--delay:1.75s" aria-describedby="care-tip">18<span class="visually-hidden"> Cooling System Service: Inspect every 18,000 KMs or 12 months</span></button>
+        <div class="tip" id="care-tip" role="tooltip"><strong></strong><span></span></div>
+      </div>
+    </section>
+
+    <section class="schedule wrap" aria-label="Service schedule">
+      <div class="schedule__group">
+        <ol data-reveal>
+          <li class="schedule__row" data-part="0"><span class="badge">1</span><b>Headlights &amp; Small Bulbs</b><span>Inspect weekly</span></li>
+          <li class="schedule__row" data-part="1"><span class="badge">2</span><b>Battery</b><span>Check every 10,000 KMs</span></li>
+          <li class="schedule__row" data-part="2"><span class="badge">3</span><b>C-V Boots</b><span>Check every 6,000 KMs</span></li>
+          <li class="schedule__row" data-part="3"><span class="badge">4</span><b>Tire Rotation</b><span>Check every 10,000 KMs</span></li>
+          <li class="schedule__row" data-part="4"><span class="badge">5</span><b>Wheel Alignment</b><span>Check every 10,000 KMs</span></li>
+          <li class="schedule__row" data-part="5"><span class="badge">6</span><b>Wiper Blades</b><span>Inspect very 18,000 KMs</span></li>
+          <li class="schedule__row" data-part="6"><span class="badge">7</span><b>Engine service</b><span>Service every 3,000 KMs</span></li>
+          <li class="schedule__row" data-part="7"><span class="badge">8</span><b>Brakes</b><span>Inspect every 30,000 KMs</span></li>
+          <li class="schedule__row" data-part="8"><span class="badge">9</span><b>Suspension Parts</b><span>Inspect every 30,000 KMs</span></li>
+          <li class="schedule__row" data-part="9"><span class="badge">10</span><b>Exhaust Parts</b><span>Inspect every 20,000 KMs</span></li>
+        </ol>
+        <ol data-reveal style="--i:1">
+          <li class="schedule__row" data-part="10"><span class="badge">11</span><b>Emission Service</b><span>Inspect every 18,000 KMs</span></li>
+          <li class="schedule__row" data-part="11"><span class="badge">12</span><b>Steering Parts</b><span>Inspect every 15,000 KMs</span></li>
+          <li class="schedule__row" data-part="12"><span class="badge">13</span><b>Shock Absorbers</b><span>Inspect every 20,000 KMs</span></li>
+          <li class="schedule__row" data-part="13"><span class="badge">14</span><b>Engine Tune-Up (Computer)</b><span>Should be done every 30,000 KMs</span></li>
+          <li class="schedule__row" data-part="14"><span class="badge">15</span><b>Engine Tune-Up (Non Computer)</b><span>Should be done every 18,000 KMs</span></li>
+          <li class="schedule__row" data-part="15"><span class="badge">16</span><b>C-V Joints</b><span>Inspect every 30,000 KMs</span></li>
+          <li class="schedule__row" data-part="16"><span class="badge">17</span><b>Cooling System Hoses</b><span>Inspect every 45,000 KMs or 36 months</span></li>
+          <li class="schedule__row" data-part="17"><span class="badge">18</span><b>Cooling System Service</b><span>Inspect every 18,000 KMs or 12 months</span></li>
+        </ol>
+      </div>
+      <div class="schedule__group">
+        <ul data-reveal>
+          <li class="schedule__row"><span class="badge" aria-hidden="true"></span><b>Canister Filter</b><span>Inspect every 18,000 KMs</span></li>
+          <li class="schedule__row"><span class="badge" aria-hidden="true"></span><b>PCV Valve</b><span>Inspect every 18,000 KMs or 24 months</span></li>
+          <li class="schedule__row"><span class="badge" aria-hidden="true"></span><b>Struts &amp; Cartridges</b><span>Inspect every 15,000 KMs</span></li>
+          <li class="schedule__row"><span class="badge" aria-hidden="true"></span><b>Wheel Bearings Repack Seals</b><span>Inspect every 15,000 KMs</span></li>
+          <li class="schedule__row"><span class="badge" aria-hidden="true"></span><b>Transmission Service</b><span>Inspect every 30,000 KMs or 24 months</span></li>
+          <li class="schedule__row"><span class="badge" aria-hidden="true"></span><b>Oxygen Sensor</b><span>Inspect every 30,000 KMs</span></li>
+          <li class="schedule__row"><span class="badge" aria-hidden="true"></span><b>Universal Joints</b><span>Inspect every 45,000 KMs</span></li>
+          <li class="schedule__row"><span class="badge" aria-hidden="true"></span><b>Vacuum Modulator</b><span>Inspect every 40,000 KMs or 36 months</span></li>
+          <li class="schedule__row"><span class="badge" aria-hidden="true"></span><b>Timing Belts</b><span>Inspect every 70,000 KMs or 48 months</span></li>
+          <li class="schedule__row"><span class="badge" aria-hidden="true"></span><b>Air Filter</b><span>Inspect every 10,000 KMs</span></li>
+        </ul>
+        <ul data-reveal style="--i:1">
+          <li class="schedule__row"><span class="badge" aria-hidden="true"></span><b>Fuel Filter (Carburetor)</b><span>Inspect every 18,000 KMs</span></li>
+          <li class="schedule__row"><span class="badge" aria-hidden="true"></span><b>Fuel Filter (Injection)</b><span>Inspect every 18,000 KMs</span></li>
+          <li class="schedule__row"><span class="badge" aria-hidden="true"></span><b>Air Conditioning Service</b><span>Inspect every 30,000 KMs or 24 months</span></li>
+          <li class="schedule__row"><span class="badge" aria-hidden="true"></span><b>Drive Axle Bearings &amp; Seals</b><span>Inspect every 30,000 KMs</span></li>
+          <li class="schedule__row"><span class="badge" aria-hidden="true"></span><b>Fan/Accessory Belts</b><span>Inspect every 30,000 KMs</span></li>
+          <li class="schedule__row"><span class="badge" aria-hidden="true"></span><b>Fuel Injector Cleaning</b><span>Inspect every 30,000 KMs</span></li>
+          <li class="schedule__row"><span class="badge" aria-hidden="true"></span><b>Power Flush Cooling System</b><span>Inspect every 45,000 KMs or 36 months</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="faq" aria-labelledby="faq-title">
+      <h2 id="faq-title" data-reveal>Frequently Asked Questions</h2>
+      <div class="faq__list">
+        <details data-reveal style="--i:0">
+          <summary>Where do you get your parts?<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></summary>
+          <div class="faq__answer"><div><p>From authorised distributors for each brand. We tell you whether a part is genuine or a quality equivalent before we fit it.</p></div></div>
+        </details>
+        <details data-reveal style="--i:1">
+          <summary>Is my car safe at your workshop?<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></summary>
+          <div class="faq__answer"><div><p>Yes. The workshop is gated and staffed around the clock, and every car is logged in and out.</p></div></div>
+        </details>
+        <details data-reveal style="--i:2">
+          <summary>Where is your workshop?<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></summary>
+          <div class="faq__answer"><div><p>7 Kehinde Famashe Street, Ilasa Road, Lekki Expressway. We also pick up and drop off for free.</p></div></div>
+        </details>
+        <details data-reveal style="--i:3">
+          <summary>What if you damage my car further?<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></summary>
+          <div class="faq__answer"><div><p>We inspect and photograph every car on arrival. If anything is damaged while in our care, we put it right at our cost.</p></div></div>
+        </details>
+        <details data-reveal style="--i:4">
+          <summary>Do you offer home service/breakdown services?<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></summary>
+          <div class="faq__answer"><div><p>Yes. Call us and a mechanic will come to you, or we will tow the car to the workshop.</p></div></div>
+        </details>
+        <details data-reveal style="--i:5">
+          <summary>How come you don't specialize in a car brand?<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></summary>
+          <div class="faq__answer"><div><p>Our technicians are trained across Asian, German and American makes, and our diagnostic software covers them all.</p></div></div>
+        </details>
+        <details data-reveal style="--i:6">
+          <summary>Hope you are not expensive?<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></summary>
+          <div class="faq__answer"><div><p>We quote before any work starts, and you can pay in instalments.</p></div></div>
+        </details>
+        <details data-reveal style="--i:6">
+          <summary>Diagnosis and Checks<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></summary>
+          <div class="faq__answer"><div><p>A full computer diagnosis takes about an hour. You get a written report of what we found and what it will cost to fix.</p></div></div>
+        </details>
+        <details data-reveal style="--i:6">
+          <summary>Do you do bodywork and paint jobs?<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></summary>
+          <div class="faq__answer"><div><p>Yes, from small dents to full resprays, colour-matched in our paint booth.</p></div></div>
+        </details>
+        <details data-reveal style="--i:6">
+          <summary>Return work, cancellation and Refunds<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></summary>
+          <div class="faq__answer"><div><p>If a repair we did fails, bring the car back and we fix it free. You can cancel any booking up to a day before.</p></div></div>
+        </details>
+        <details data-reveal style="--i:6">
+          <summary>Can I return an item from a purchase at a Motomi location if I paid  by check/POS?<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></summary>
+          <div class="faq__answer"><div><p>Yes, within 14 days with your receipt. Refunds go back to the card or account you paid from.</p></div></div>
+        </details>
+        <details data-reveal style="--i:6">
+          <summary>Payment<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></summary>
+          <div class="faq__answer"><div><p>We take bank transfer, card and POS, and offer instalment plans on larger repairs.</p></div></div>
+        </details>
+        <details data-reveal style="--i:6">
+          <summary>Pickup and Drop off<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></summary>
+          <div class="faq__answer"><div><p>Free within Lagos. Book a slot and we collect the car and bring it back when the work is done.</p></div></div>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <section class="brands wrap" aria-labelledby="brands-title" style="padding-top:229px">
+    <h2 class="h-section" id="brands-title" data-reveal>Car brands we service</h2>
+    <div class="brands__marquee">
+      <ul class="brands__row" data-reveal="fade"><li class="brand"><img src="/motomi-demo/img/brand-honda.svg" alt="Honda"></li><li class="brand"><img src="/motomi-demo/img/brand-volkswagen.svg" alt="Volkswagen"></li><li class="brand"><img src="/motomi-demo/img/brand-mercedes.svg" alt="Mercedes-Benz"></li><li class="brand"><span style="inset:6.25% 0"><img src="/motomi-demo/img/brand-mitsubishi-a.svg" alt=""></span><span style="inset:6.25% 0 6.25% 15.58%"><img src="/motomi-demo/img/brand-mitsubishi-b.svg" alt=""></span><span class="visually-hidden">Mitsubishi</span></li><li class="brand"><img src="/motomi-demo/img/brand-toyota.svg" alt="Toyota"></li><li class="brand brand--lg"><img src="/motomi-demo/img/brand-hyundai.svg" alt="Hyundai"></li><li class="brand"><img src="/motomi-demo/img/brand-lexus.svg" alt="Lexus"></li><li class="brand"><img src="/motomi-demo/img/brand-nissan.svg" alt="Nissan"></li><li class="brand brand--lg"><span style="inset:34.44% 18.72% 38.79% 18.44%"><img src="/motomi-demo/img/brand-ford-a.svg" alt=""></span><span style="inset:27.73% 2.44% 27.25% 2.44%"><img src="/motomi-demo/img/brand-ford-b.svg" alt=""></span><span class="visually-hidden">Ford</span></li><li class="brand brand--lg"><img src="/motomi-demo/img/brand-audi.svg" alt="Audi"></li><li class="brand" aria-hidden="true"><img src="/motomi-demo/img/brand-honda.svg" alt=""></li><li class="brand" aria-hidden="true"><img src="/motomi-demo/img/brand-volkswagen.svg" alt=""></li><li class="brand" aria-hidden="true"><img src="/motomi-demo/img/brand-mercedes.svg" alt=""></li><li class="brand" aria-hidden="true"><span style="inset:6.25% 0"><img src="/motomi-demo/img/brand-mitsubishi-a.svg" alt=""></span><span style="inset:6.25% 0 6.25% 15.58%"><img src="/motomi-demo/img/brand-mitsubishi-b.svg" alt=""></span></li><li class="brand" aria-hidden="true"><img src="/motomi-demo/img/brand-toyota.svg" alt=""></li><li class="brand brand--lg" aria-hidden="true"><img src="/motomi-demo/img/brand-hyundai.svg" alt=""></li><li class="brand" aria-hidden="true"><img src="/motomi-demo/img/brand-lexus.svg" alt=""></li><li class="brand" aria-hidden="true"><img src="/motomi-demo/img/brand-nissan.svg" alt=""></li><li class="brand brand--lg" aria-hidden="true"><span style="inset:34.44% 18.72% 38.79% 18.44%"><img src="/motomi-demo/img/brand-ford-a.svg" alt=""></span><span style="inset:27.73% 2.44% 27.25% 2.44%"><img src="/motomi-demo/img/brand-ford-b.svg" alt=""></span></li><li class="brand brand--lg" aria-hidden="true"><img src="/motomi-demo/img/brand-audi.svg" alt=""></li></ul>
+    </div>
+  </section>
+
+  <hr class="rule">
+
+  <footer class="site-footer wrap">
+    <div class="site-footer__art" data-parallax="0.12" aria-hidden="true"><img src="/motomi-demo/img/footer-engine.png" alt=""></div>
+    <div class="footer-cols">
+      <div>
+        <h2>Contact us</h2>
+        <address>7 Kehinde Famashe Street<br>Ilasa Road, Lekki Expressway</address>
+        <a class="footer-line" href="tel:+2348170939116"><img src="/motomi-demo/img/phone.svg" alt="">0817 093 9116</a>
+        <a class="footer-line" href="mailto:enquiry@motomirepairs.com"><img src="/motomi-demo/img/email.svg" alt="">enquiry@motomirepairs.com</a>
+        <div class="socials">
+          <a href="#" aria-label="Facebook"><img src="/motomi-demo/img/facebook.svg" alt="" width="8" height="16"></a>
+          <a href="#" aria-label="Twitter"><img src="/motomi-demo/img/twitter.svg" alt="" width="20" height="20"></a>
+          <a href="#" aria-label="Instagram"><img src="/motomi-demo/img/instagram.svg" alt="" width="18" height="18"></a>
+        </div>
+      </div>
+      <div>
+        <h2>Quick links</h2>
+        <ul>
+          <li><a href="/motomi-demo/about">Our Story</a></li>
+          <li><a href="/motomi-demo/contact#team">Our mechanics</a></li>
+          <li><a href="/motomi-demo/car-care">Car care</a></li>
+          <li><a href="/motomi-demo/about#academy">Join us</a></li>
+          <li><a href="/motomi-demo/contact">Contact us</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>About Motomi</h2>
+        <p class="about-text">Motomi has an after-market repairs and maintenance service that fixed a wide range of cars, from the Asian Toyota, Honda, to German Mercedes and Audi and American Ford, GMC.</p>
+      </div>
+    </div>
+  </footer>
+
+  <div class="copyright">
+    <span>© 2021 Motomi. All Rights Reserved</span>
+    <strong>We’re here to help you go farther.</strong>
+    <button class="btn btn--white" type="button" data-book>Book an appointment</button>
+  </div>
+
+  </div>
+
+  <dialog class="modal" id="book" aria-labelledby="book-title">
+    <div class="modal__inner">
+      <button class="modal__close" type="button" data-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></button>
+      <div data-book-form>
+        <h2 class="thin" id="book-title">Book an appointment</h2>
+        <p class="modal__sub">Tell us about your car and we’ll call to confirm a time. Pick up and drop off are free.</p>
+        <form class="form" novalidate>
+          <div class="field">
+            <label for="b-name">Full name</label>
+            <input id="b-name" name="name" autocomplete="name" required>
+            <span class="field__error" aria-live="polite"></span>
+          </div>
+          <div class="field">
+            <label for="b-phone">Phone #</label>
+            <input id="b-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required pattern="\+?[0-9 ]{7,}">
+            <span class="field__error" aria-live="polite"></span>
+          </div>
+          <div class="field">
+            <label for="b-service">Service</label>
+            <select id="b-service" name="service"><option>Free oil change</option><option>Auto repairs &amp; maintenance</option><option>Diesel &amp; power generator repairs</option><option>Engine rebuild</option><option>Diagnostics</option><option>Moto Academy application</option></select>
+          </div>
+          <div class="field">
+            <label for="b-brand">Car brand</label>
+            <select id="b-brand" name="brand"><option>Honda</option><option>Volkswagen</option><option>Mercedes-Benz</option><option>Mitsubishi</option><option>Toyota</option><option>Hyundai</option><option>Lexus</option><option>Nissan</option><option>Ford</option><option>Audi</option><option>Other</option></select>
+          </div>
+          <div class="field">
+            <label for="b-date">Preferred date</label>
+            <input id="b-date" name="date" type="date" required>
+            <span class="field__error" aria-live="polite"></span>
+          </div>
+          <div class="field">
+            <label for="b-pickup">Pick up</label>
+            <select id="b-pickup" name="pickup"><option>Yes, pick up my car</option><option>No, I’ll bring it in</option></select>
+          </div>
+          <div class="field field--wide">
+            <label for="b-note">What’s wrong? (optional)</label>
+            <textarea id="b-note" name="note"></textarea>
+          </div>
+          <button class="btn form__send" type="submit">Request booking</button>
+        </form>
+      </div>
+    </div>
+  </dialog>
+
+</body>
+</html>

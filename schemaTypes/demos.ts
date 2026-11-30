@@ -24,6 +24,13 @@ export const DEMOS = [
   {title: 'MotoNgen: Academy page', value: '/motongen-demo/academy'},
   {title: 'MotoNgen: Find an installer page', value: '/motongen-demo/installer'},
   {title: 'MotoNgen: Contact page', value: '/motongen-demo/contact'},
+  {title: 'Motomi: Home page', value: '/motomi-demo'},
+  {title: 'Motomi: About page', value: '/motomi-demo/about'},
+  {title: 'Motomi: Auto repairs page', value: '/motomi-demo/auto-repairs'},
+  {title: 'Motomi: Diesel and generator repairs page', value: '/motomi-demo/generators'},
+  {title: 'Motomi: Engine rebuild page', value: '/motomi-demo/engine-rebuild'},
+  {title: 'Motomi: Car care page', value: '/motomi-demo/car-care'},
+  {title: 'Motomi: Contact page', value: '/motomi-demo/contact'},
   {title: 'Sample mobile app (placeholder for the Phone Demo block)', value: '/sample-app-demo'},
 ]
 

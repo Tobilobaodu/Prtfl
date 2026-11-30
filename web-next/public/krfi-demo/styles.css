@@ -637,6 +637,18 @@ button {
   padding: 0;
   list-style: none;
   transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+  /* Horizontal drags are handled in script.js; vertical ones still scroll. */
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.carousel.is-dragging .carousel-track {
+  cursor: grabbing;
+}
+
+.carousel-track a {
+  -webkit-user-drag: none;
 }
 
 .slide {
@@ -684,10 +696,14 @@ button {
   font-size: 15.5px;
 }
 
+/* Fades rather than popping; visibility waits for the fade so hidden
+   buttons cannot be clicked. */
 .slide-actions {
   display: grid;
   grid-template-columns: 1fr 1fr;
+  opacity: 0;
   visibility: hidden;
+  transition: opacity 0.4s, visibility 0s 0.4s;
 }
 
 .slide-actions a {
@@ -730,7 +746,9 @@ button {
 }
 
 .slide.is-active .slide-actions {
+  opacity: 1;
   visibility: visible;
+  transition: opacity 0.4s;
 }
 
 /* ── Here to help ── */
@@ -1812,6 +1830,24 @@ th[aria-sort] .sort-btn .icon {
     gap: 0;
   }
 
+  /* One slide fills the width here, so a neighbour is only seen while it
+     slides in. Every slide gets the active look, so it arrives finished
+     rather than changing colour once it lands. */
+  .slide {
+    background: var(--raspberry);
+    color: #fff;
+  }
+
+  .slide .slide-eyebrow {
+    color: #fff;
+    border-bottom-color: rgb(255 255 255 / 0.85);
+  }
+
+  .slide .slide-actions {
+    opacity: 1;
+    visibility: visible;
+  }
+
   .slide-body {
     padding: 36px 22px 44px;
   }
@@ -2017,7 +2053,8 @@ th[aria-sort] .sort-btn .icon {
 
 @media (prefers-reduced-motion: reduce) {
   .carousel-track,
-  .slide {
+  .slide,
+  .slide-actions {
     transition: none;
   }
 
