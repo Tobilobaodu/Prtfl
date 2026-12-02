@@ -1,0 +1,5 @@
+<svg width="270" height="10" viewBox="0 0 270 10" fill="none" xmlns="http://www.w3.org/2000/svg">
+<line y1="5" x2="270" y2="5" stroke-width="2" stroke="white"/>
+<line y1="5" x2="99" y2="5" stroke-width="2" stroke="#111111"/>
+<path d="M95 10C97.7614 10 100 7.76142 100 5C100 2.23858 97.7614 0 95 0C92.2386 0 90 2.23858 90 5C90 7.76142 92.2386 10 95 10Z" fill="#111111"/>
+</svg>

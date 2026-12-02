@@ -278,3 +278,83 @@
 @media (prefers-reduced-motion: reduce) {
   .block * { transition: none !important; }
 }
+
+/* ---- Phone set to show a mobile app (PhoneHome.js): home screen, then the
+   app opened from its icon. Animated from DeviceDemo.js. ---- */
+.screen[data-mode="app"] { background: #10193b; isolation: isolate; }
+.homeLayer { position: absolute; inset: 0; transform-origin: 50% 50%; }
+.appView { position: absolute; inset: 0; visibility: hidden; z-index: 1; }
+.appInner { position: absolute; inset: 0; transform-origin: 0 0; background: #fff; }
+.appInner iframe { position: absolute; inset: 0; }
+
+/* The launch screen: the icon on the app's colour, until the app has loaded. */
+.splash { position: absolute; inset: 0; display: grid; place-items: center; transition: opacity 0.2s; pointer-events: none; }
+.splash img { width: 160px; height: 160px; border-radius: 36px; object-fit: cover; }
+
+/* The icon itself, faded over the app while it is icon-sized. */
+.iconCover { position: absolute; border-radius: 14px; overflow: hidden; opacity: 0; pointer-events: none; }
+.iconCover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+/* While the app is open, swiping up on (or clicking) the home bar at the
+   bottom goes home. The bar itself is drawn with the status bar. Kept short so
+   the app's own tab bar still works. */
+.homeButton {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 180px;
+  height: 22px;
+  margin-left: -90px;
+  padding: 0;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  touch-action: none;
+  z-index: 4;
+}
+.homeButton:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: 11px; }
+
+/* ---- Phone set to show a website: the page in a phone browser ---- */
+.screen[data-mode="website"] iframe { position: absolute; left: 0; top: 54px; height: calc(100% - 54px - 86px); }
+.browserBar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 86px;
+  background: rgba(248, 248, 248, 0.96);
+  border-top: 1px solid rgba(0, 0, 0, 0.08);
+}
+.address {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  top: 10px;
+  height: 44px;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 44px;
+  font-size: 14px;
+  color: #222;
+}
+.address span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.address svg { flex: none; width: 12px; height: 12px; stroke: #555; stroke-width: 2.2; fill: none; }
+.reload {
+  position: absolute;
+  right: 22px;
+  top: 19px;
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.reload svg { width: 18px; height: 18px; stroke: #333; stroke-width: 2; fill: none; }

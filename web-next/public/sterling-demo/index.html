@@ -1,0 +1,640 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>Sterling University app</title>
+<!--
+  Sterling University student app, built from the Figma file "Sterling
+  University App Design (Copy)", Section 1. Runs inside the Phone Demo block at
+  402 x 874: it is laid out at the Figma frame size (428 wide) and zoomed to fit.
+
+  The phone frame follows <html data-status-bar>, which app.js sets per screen.
+
+  Parts a case study can point a note at (data-annotate):
+    onboarding, student-id, pin-pad, notification-prompt, day-picker,
+    lectures, assignments, reading, stats, timetable-link, saved-videos,
+    grades-table, library-tabs, book-sheet, book-actions, coach, calendar,
+    course-tabs, upload, progress, video-player, live-controls,
+    inbox-tabs, composer, settings-list, course-checklist
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Poppins:wght@400;700&family=Ruda:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/sterling-demo/styles.css">
+</head>
+<body>
+<div id="app">
+
+<!-- ===================== Onboarding ===================== -->
+
+<section class="scr" id="load" data-status="light" data-top="#3d315b">
+  <div class="cv tap" style="height:926px;background:#3d315b" data-go="splash1">
+    <img class="a" src="/sterling-demo/svg/404121-pdtcej-666-1-1.svg" width="140" height="97" style="left:144px;top:378px" alt="Sterling University crest">
+    <p class="a c bebas w" style="top:503px;font-size:25px;line-height:27px">Sterling University</p>
+    <p class="a c m w f11" style="top:532px">1982</p>
+  </div>
+</section>
+
+<section class="scr" id="splash1" data-top="#ffffff">
+  <div class="cv" style="height:926px;background:#fff" data-annotate="onboarding">
+    <img class="a" src="/sterling-demo/svg/frame-3.svg" width="329" height="329" style="left:50px;top:159px" alt="">
+    <p class="a m f25" style="left:82px;top:528px;width:265px;text-align:center;line-height:30px">Our focus on career development sets us apart from others</p>
+    <button class="a press" data-go="splash2" style="left:199px;top:800px" aria-label="Next"><img src="/sterling-demo/svg/forward-2.svg" width="30" height="30" alt=""></button>
+  </div>
+</section>
+
+<section class="scr" id="splash2" data-top="#f8f8f8">
+  <div class="cv" style="height:926px;background:#f8f8f8">
+    <img class="a" src="/sterling-demo/svg/group-71-4.svg" width="268" height="253" style="left:77px;top:221px" alt="">
+    <p class="a m f25" style="left:86px;top:526px;width:270px;text-align:center;line-height:35px">Choosing the right University for you is an important decision</p>
+    <button class="a press" data-go="start" style="left:199px;top:800px" aria-label="Next"><img src="/sterling-demo/svg/forward-2.svg" width="30" height="30" alt=""></button>
+  </div>
+</section>
+
+<section class="scr" id="start" data-top="#f8f8f8">
+  <div class="cv" style="height:926px;background:#f8f8f8">
+    <img class="a" src="/sterling-demo/svg/frame-5.svg" width="315" height="315" style="left:55px;top:186px" alt="">
+    <p class="a m f25" style="left:60px;top:518px;width:308px;text-align:center;line-height:35px">Find your new home<br>at Sterling University</p>
+    <button class="btn" style="left:38px;top:820px" data-go="sid-welcome">Get Started</button>
+  </div>
+</section>
+
+<!-- ===================== Sign up ===================== -->
+
+<section class="scr" id="sid-welcome" data-top="#ffffff">
+  <div class="cv" style="height:926px">
+    <button class="a press" data-back style="left:30px;top:72px" aria-label="Back"><img src="/sterling-demo/svg/back-6.svg" width="34" height="34" style="object-fit:none;object-position:0 0" alt=""></button>
+    <h1 class="a c b f30" style="top:347px">Enter your student ID</h1>
+    <p class="a c r f12" style="top:391px">Please type your student id number in the box below</p>
+    <input class="field" style="top:452px" placeholder="STU - 012345" inputmode="numeric" autocomplete="off" data-annotate="student-id">
+    <button class="a m f9" style="left:47px;top:501px" data-toast="Your student ID is on your admission letter">Where is my student id?</button>
+    <button class="btn" style="left:37px;top:542px" data-go="otp">Continue</button>
+    <button class="a c m f9" style="top:877px" data-toast="The school admin has been notified">Do you need help? Contact the school admin</button>
+  </div>
+</section>
+
+<section class="scr" id="otp" data-top="#ffffff">
+  <div class="cv" style="height:926px">
+    <button class="a press" data-back style="left:30px;top:72px" aria-label="Back"><img src="/sterling-demo/svg/back-6.svg" width="34" height="34" style="object-fit:none;object-position:0 0" alt=""></button>
+    <h1 class="a c b f25" style="top:350px">Verify your student ID</h1>
+    <p class="a c r f12 lh18" style="top:391px">Please enter the 5-digit code sent to the phone number<br>registered on your student profile</p>
+    <div class="pins" style="top:449px" data-pins="5" data-next="create-pin"></div>
+    <p class="a m f9" style="left:107px;top:511px" id="resend">Resend OTP code in 01:47</p>
+    <div class="keypad" style="top:542px" data-pad></div>
+  </div>
+</section>
+
+<section class="scr" id="create-pin" data-top="#ffffff">
+  <div class="cv" style="height:926px">
+    <button class="a press" data-back style="left:30px;top:72px" aria-label="Back"><img src="/sterling-demo/svg/back-6.svg" width="34" height="34" style="object-fit:none;object-position:0 0" alt=""></button>
+    <h1 class="a c b f25" style="top:350px">Create your 4-digit PIN</h1>
+    <p class="a c r f12" style="top:391px">Set 4-digit pin code to secure your Sterling University account</p>
+    <div class="pins" style="top:438px" data-pins="4" data-next="confirm-pin" data-annotate="pin-pad"></div>
+    <div class="keypad" style="top:542px" data-pad></div>
+    <button class="a c m f9" style="top:877px" data-toast="The school admin has been notified">Do you need help? Contact the school admin</button>
+  </div>
+</section>
+
+<section class="scr" id="confirm-pin" data-top="#ffffff">
+  <div class="cv" style="height:926px">
+    <button class="a press" data-back style="left:30px;top:72px" aria-label="Back"><img src="/sterling-demo/svg/back-6.svg" width="34" height="34" style="object-fit:none;object-position:0 0" alt=""></button>
+    <h1 class="a c b f25" style="top:350px">Confirm your 4-digit PIN</h1>
+    <p class="a c r f12" style="top:391px">Type in your 4-digit passcode to secure your account</p>
+    <div class="pins" style="top:438px" data-pins="4" data-next="details" data-match="create-pin"></div>
+    <div class="keypad" style="top:542px" data-pad></div>
+    <button class="a c m f9" style="top:877px" data-toast="The school admin has been notified">Do you need help? Contact the school admin</button>
+  </div>
+</section>
+
+<!-- Personal details: confirm during sign up, or reached from Settings. -->
+<section class="scr" id="details" data-status="light" data-top="#3d315b" data-tab="none">
+  <div class="cv list" style="height:1502px">
+    <div class="a" style="left:0;top:0;width:428px;height:236px;background:#3d315b"></div>
+    <button class="a press" data-back style="left:30px;top:72px" aria-label="Back"><img src="/sterling-demo/svg/back-9.svg" width="34" height="34" style="object-fit:none;object-position:0 0" alt=""></button>
+    <h2 class="a b f15 w" style="left:29px;top:192px">Personal details</h2>
+    <div id="detail-rows"></div>
+    <img class="a" src="/sterling-demo/svg/group-40-10.svg" width="8" height="287" style="left:367px;top:259px;pointer-events:none" alt="">
+    <button class="a c m f12 lh18" style="top:586px" data-toast="Editing is turned off in this demo">Edit Details</button>
+    <div class="a" style="left:0;top:621px;width:428px;height:60px;background:#3d315b"></div>
+    <h2 class="a b f15 w" style="left:29px;top:642px">Academic Information</h2>
+    <div class="ln" style="top:682px"></div>
+    <p class="a b f12 lh18" style="left:29px;top:693px">Major</p><p class="a r f12 lh18" style="left:30px;top:710px">Computer Science</p>
+    <div class="ln" style="top:737px"></div>
+    <p class="a b f12 lh18" style="left:29px;top:748px">Minor</p><p class="a r f12 lh18" style="left:29px;top:766px">Artificial Intelligence</p>
+    <div class="ln" style="top:792px"></div>
+    <div class="a" style="left:0;top:847px;width:428px;height:60px;background:#3d315b"></div>
+    <h2 class="a b f15 w" style="left:30px;top:868px">Courses</h2>
+    <div id="course-checks" data-annotate="course-checklist"></div>
+    <button class="a c m f12 lh18" style="top:1259px" data-toast="Editing is turned off in this demo">Edit Details</button>
+    <button class="btn" style="left:39px;top:1346px" id="details-save">Save</button>
+    <button class="a c m f9" style="top:1410px" data-toast="The school admin has been notified">Do you need help? Contact the school admin</button>
+  </div>
+</section>
+
+<!-- ===================== Notifications ===================== -->
+
+<section class="scr" id="notify" data-status="light" data-top="#3d315b">
+  <div class="cv" style="height:926px;background:#3d315b">
+    <img class="a" src="/sterling-demo/svg/objects-18.svg" width="317" height="633" style="left:55px;top:262px" alt="">
+    <img class="a" src="/sterling-demo/renders/591-4770.png" width="324" height="656" style="left:52px;top:257px" alt="">
+    <img class="a" src="/sterling-demo/renders/591-4771.png" width="289" height="626" style="left:70px;top:272px" alt="">
+    <div class="a" style="left:0;top:207px;width:428px;height:719px;background:linear-gradient(to bottom,rgba(255,255,255,0) 24.5%,#fff 60.1%)"></div>
+    <h1 class="a c b f25 w" style="top:140px">Gain peace of mind</h1>
+    <p class="a r f12 lh18 w" style="left:77px;top:183px;width:273px;text-align:center">Enable push notifications to stay ontop of your academic&nbsp; progress with updates on assignment deadline and upcoming classes.</p>
+    <div class="a" style="left:40px;top:416px;width:348px;height:140px;background:#fff;border-radius:5px;box-shadow:0 6px 10px rgba(0,0,0,.05)" data-annotate="notification-prompt">
+      <div class="a" style="left:14px;top:18px;width:35px;height:35px;border-radius:50%;background:#3d315b"></div>
+      <img class="a" src="/sterling-demo/svg/404121-pdtcej-666-1-20.svg" width="26" height="18" style="left:18px;top:27px" alt="">
+      <p class="a bebas" style="left:55px;top:29px;font-size:12px">Sterling University</p>
+      <p class="a m f9 lh18" style="left:298px;top:27px">01:45PM</p>
+      <p class="a b f10 lh18" style="left:16px;top:61px">Upcoming Assignment - CMP 201</p>
+      <p class="a r f9" style="left:16px;top:84px;width:315px;line-height:13px">Sed do eiusmod temporLorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor,&nbsp; sed do eiusmod tempor</p>
+    </div>
+    <p class="a c m f9" style="top:662px;color:#686868">You may change the settings anytime</p>
+    <button class="btn sq" style="left:39px;top:679px" data-go="allow">Enable Notifications</button>
+    <button class="a c m f15" style="top:750px" data-go="dashboard" data-reset>Maybe Later</button>
+  </div>
+</section>
+
+<section class="scr" id="allow" data-status="light" data-top="#2b2241">
+  <div class="cv" style="height:926px;background:#3d315b">
+    <img class="a" src="/sterling-demo/renders/591-4770.png" width="324" height="656" style="left:52px;top:257px" alt="">
+    <img class="a" src="/sterling-demo/renders/591-4771.png" width="289" height="626" style="left:70px;top:272px" alt="">
+    <div class="a" style="left:0;top:207px;width:428px;height:719px;background:linear-gradient(to bottom,rgba(255,255,255,0) 24.5%,#fff 60.1%)"></div>
+    <h1 class="a c b f25 w" style="top:139px">Gain peace of mind</h1>
+    <p class="a r f12 lh18 w" style="left:78px;top:183px;width:273px;text-align:center">Enable push notifications to stay ontop of your academic&nbsp; progress with updates on assignment deadline and upcoming classes.</p>
+    <div class="a" style="left:40px;top:416px;width:348px;height:140px;background:#fff;border-radius:5px;box-shadow:0 6px 10px rgba(0,0,0,.05)">
+      <div class="a" style="left:14px;top:18px;width:35px;height:35px;border-radius:50%;background:#3d315b"></div>
+      <img class="a" src="/sterling-demo/svg/404121-pdtcej-666-1-21.svg" width="26" height="18" style="left:18px;top:27px" alt="">
+      <p class="a bebas" style="left:55px;top:29px;font-size:12px">Sterling University</p>
+      <p class="a m f9 lh18" style="left:298px;top:27px">01:45PM</p>
+      <p class="a b f10 lh18" style="left:16px;top:61px">Upcoming Assignment - CMP 201</p>
+      <p class="a r f9" style="left:16px;top:84px;width:315px;line-height:13px">Sed do eiusmod temporLorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor,&nbsp; sed do eiusmod tempor</p>
+    </div>
+    <p class="a c m f9" style="top:662px;color:#686868">You may change the settings anytime</p>
+    <div class="btn sq" style="left:39px;top:679px;display:grid;place-items:center">Enable Notifications</div>
+    <p class="a c m f15" style="top:750px">Maybe Later</p>
+    <div class="a" style="inset:0;background:rgba(17,17,17,.4)"></div>
+    <img class="a" src="/sterling-demo/renders/591-2430.png" width="292" height="472" style="left:68px;top:215px" alt="Sterling would like to send you notifications">
+    <button class="a" style="left:68px;top:496px;width:145px;height:48px" data-go="dashboard" data-reset data-toast="Notifications are off" aria-label="Don’t Allow"></button>
+    <button class="a" style="left:214px;top:496px;width:146px;height:48px" data-go="dashboard" data-reset data-toast="Notifications are on" aria-label="Allow"></button>
+  </div>
+</section>
+
+<!-- ===================== Home ===================== -->
+
+<section class="scr" id="dashboard" data-top="#ffffff" data-tab="none">
+  <div class="cv" style="height:1386px">
+    <button class="a" data-go="settings" aria-label="Profile and settings"><img class="ava" src="/sterling-demo/img/4c0caeaa4f.jpg" width="32" height="32" alt=""></button>
+    <div class="a" id="guide" style="left:19px;top:135px;width:389px;height:264px;border-radius:5px;overflow:hidden;transition:opacity .25s">
+      <img src="/sterling-demo/renders/594-2768.png" width="389" height="264" alt="Sterling University campus">
+      <div class="a" style="inset:1px 0 0;background:rgba(255,255,255,.3)"></div>
+      <p class="a b f15 w" style="left:16px;top:153px">Get to know Sterling University</p>
+      <p class="a r f11 lh15 w" style="left:16px;top:178px;width:210px">Choosing the right University for you is an important decision</p>
+      <div class="a" style="left:180px;top:242px;display:flex;gap:5px"><i style="width:6px;height:6px;border-radius:50%;background:#fff"></i><i style="width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.6)"></i><i style="width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.6)"></i></div>
+      <button class="a press" style="left:365px;top:15px" id="guide-close" aria-label="Close"><img src="/sterling-demo/svg/close-22.svg" width="15" height="15" alt=""></button>
+    </div>
+    <h2 class="a b f15" style="left:19px;top:439px">Today’s Lectures</h2>
+    <div class="days" style="top:469px" data-annotate="day-picker"></div>
+    <div class="rows" style="top:543px" data-list="lectures" data-annotate="lectures"></div>
+    <h2 class="a b f15" style="left:20px;top:809px">Assignments</h2>
+    <div class="rows" style="top:836px" data-list="assignments" data-annotate="assignments"></div>
+    <h2 class="a b f15" style="left:18px;top:1058px">Reading Recommendation</h2>
+    <p class="a r f11 lh15" style="left:19px;top:1082px;width:385px">Grow as an individual through a transformative student experience that nurtures mind, body and spirit.</p>
+    <div class="rail" style="top:1127px;height:250px;padding:0 20px;gap:20px" data-list="dash-books" data-annotate="reading"></div>
+  </div>
+</section>
+
+<section class="scr" id="academics" data-top="#ffffff" data-tab="cap">
+  <div class="cv" style="height:2140px">
+    <button class="a" data-go="settings" aria-label="Profile and settings"><img class="ava" src="/sterling-demo/img/4c0caeaa4f.jpg" width="32" height="32" alt=""></button>
+    <div class="card" data-annotate="stats">
+      <p class="a b f15" style="left:24px;top:46px">Lectures</p>
+      <p class="a r f11 lh15" style="left:24px;top:70px">Attended this semester</p>
+      <p class="big" style="left:21px;top:81px">45</p>
+      <div class="pct" style="left:96px;top:96px"><img src="/sterling-demo/svg/vector-27.svg" width="9" height="9" alt="up">40.5%</div>
+      <p class="a b f15" style="left:215px;top:46px">GPA</p>
+      <p class="a r f11 lh15" style="left:215px;top:70px">For the semester</p>
+      <p class="big" style="left:214px;top:82px">3.1</p>
+      <div class="pct" style="left:286px;top:96px"><img src="/sterling-demo/svg/vector-29.svg" width="9" height="9" alt="down">0.5%</div>
+      <button class="a press" style="left:358px;top:13px;padding:5px 7px" data-go="grades" aria-label="See grades"><img src="/sterling-demo/svg/vector-30.svg" width="4" height="16" alt=""></button>
+    </div>
+    <h2 class="a b f15" style="left:19px;top:357px">Today’s Lectures</h2>
+    <div class="days" style="top:387px"></div>
+    <div class="rows" style="top:461px" data-list="lectures"></div>
+    <button class="more" style="left:156px;top:704px" data-go="timetable" data-annotate="timetable-link">View Full Timetable <img src="/sterling-demo/svg/chevron-down-32.svg" width="20" height="20" alt=""></button>
+    <div class="hr" style="top:736px"></div>
+    <h2 class="a b f15" style="left:19px;top:776px">Assignments</h2>
+    <div class="rows" style="top:803px" data-list="assignments"></div>
+    <div class="hr" style="top:998px"></div>
+    <h2 class="a b f15" style="left:18px;top:1038px">Courses</h2>
+    <div class="rows" style="top:1065px" data-list="courses"></div>
+    <button class="more" style="left:156px;top:1292px" data-go="courses">View complete list <img src="/sterling-demo/svg/chevron-down-32.svg" width="20" height="20" alt=""></button>
+    <div class="hr" style="top:1329px"></div>
+    <h2 class="a b f15" style="left:19px;top:1369px">Saved Lectures/Videos</h2>
+    <div class="rows" style="top:1406px" data-list="videos" data-annotate="saved-videos"></div>
+    <button class="more" style="left:191px;top:1712px" data-go="saved">View all <img src="/sterling-demo/svg/chevron-down-32.svg" width="20" height="20" alt=""></button>
+    <div class="hr" style="top:1754px"></div>
+    <h2 class="a b f15" style="left:19px;top:1798px">Reading Recommendation</h2>
+    <p class="a r f11 lh15" style="left:20px;top:1822px;width:385px">Grow as an individual through a transformative student experience that nurtures mind, body and spirit.</p>
+    <div class="rail" style="top:1867px;height:182px;padding:0 29px;gap:10px" data-list="tiles"></div>
+  </div>
+</section>
+
+<section class="scr" id="grades" data-top="#ffffff" data-tab="doc">
+  <div class="cv" style="height:1262px">
+    <button class="a" data-go="settings" aria-label="Profile and settings"><img class="ava" src="/sterling-demo/img/4c0caeaa4f.jpg" width="32" height="32" alt=""></button>
+    <div class="card">
+      <p class="a b f15" style="left:24px;top:46px">Lectures</p>
+      <p class="a r f11 lh15" style="left:24px;top:70px">Attended this session</p>
+      <p class="big" style="left:21px;top:81px">75</p>
+      <div class="pct" style="left:96px;top:96px"><img src="/sterling-demo/svg/vector-27.svg" width="9" height="9" alt="up">40.5%</div>
+      <p class="a b f15" style="left:215px;top:46px">CGPA</p>
+      <p class="a r f11 lh15" style="left:215px;top:70px">2020 Academic session</p>
+      <p class="big" style="left:214px;top:82px">3.5</p>
+      <div class="pct" style="left:286px;top:96px"><img src="/sterling-demo/svg/vector-29.svg" width="9" height="9" alt="down">0.5%</div>
+      <img class="a" src="/sterling-demo/svg/vector-30.svg" width="4" height="16" style="left:365px;top:18px" alt="">
+    </div>
+    <div data-annotate="grades-table">
+      <p class="a b f11" style="left:19px;top:357px">Course Exam</p>
+      <p class="a b f11" style="left:338px;top:357px">Grade</p>
+      <div class="rows" style="top:377px" data-list="exam-grades"></div>
+      <p class="a b f11" style="left:19px;top:642px">Coursework/Assignment</p>
+      <p class="a b f11" style="left:338px;top:642px">Grade</p>
+      <div class="rows" style="top:669px" data-list="work-grades"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== Library ===================== -->
+
+<section class="scr" id="library" data-top="#ffffff" data-tab="book">
+  <div class="cv" style="height:2021px">
+    <button class="a" data-go="settings" aria-label="Profile and settings"><img class="ava" src="/sterling-demo/img/4c0caeaa4f.jpg" width="32" height="32" alt=""></button>
+    <label class="a" style="left:304px;top:87px;width:110px;height:20px;display:flex;align-items:center;gap:4px">
+      <img src="/sterling-demo/svg/search-43.svg" width="20" height="20" alt="">
+      <input class="f10" style="width:86px" placeholder="Search for books" id="book-search" aria-label="Search for books">
+    </label>
+    <p class="a b f12" style="left:19px;top:146px">Typography Guide For Amateur Designers</p>
+    <p class="a r f10 half" style="left:19px;top:164px">It’s both a science and an art</p>
+    <div class="rail" style="top:191px;height:194px;padding:0 19px;gap:30px">
+      <img class="hl" src="/sterling-demo/img/14958f7a71.webp" alt="Typography: why the font does it matter">
+      <img class="hl" src="/sterling-demo/renders/843-3545.png" alt="What is typography">
+    </div>
+    <div class="tabs" style="top:385px;height:61px" data-tabs data-annotate="library-tabs">
+      <button style="left:27px;top:31px">Economics</button>
+      <button class="on" style="left:131px;top:31px;width:107px;text-align:center">Computer Science</button>
+      <button style="left:278px;top:31px">Design</button>
+      <button class="blue" style="left:358px;top:31px" data-toast="Showing every category">View all</button>
+      <i class="line" style="left:131px;top:61px;width:107px"></i>
+    </div>
+    <div class="rail" style="top:486px;height:250px;padding:0 18px;gap:20px" data-list="lib-row1"></div>
+    <div class="rail" style="top:770px;height:250px;padding:0 19px;gap:20px" data-list="lib-row2"></div>
+    <p class="a m f12" style="left:19px;top:1054px">Topics in design</p>
+    <div class="rail" style="top:1087px;height:250px;padding:0 19px;gap:20px" data-list="lib-row3"></div>
+    <p class="a b f12" style="left:19px;top:1371px">Self Love and Positive Vibes</p>
+    <p class="a r f10 half" style="left:19px;top:1389px">It’s both a science and an art</p>
+    <div class="rail" style="top:1416px;height:194px;padding:0 19px;gap:30px">
+      <img class="hl" src="/sterling-demo/img/debd033fee.webp" alt="Big Boned">
+      <img class="hl" src="/sterling-demo/img/417c0b8072.webp" alt="Behind the Cover">
+    </div>
+    <p class="a m f12" style="left:18px;top:1646px">Topics in Technology &amp; Engineering</p>
+    <div class="rail" style="top:1679px;height:250px;padding:0 18px;gap:20px" data-list="lib-row4"></div>
+  </div>
+  <!-- Quick book view -->
+  <div class="dim" id="book-dim"></div>
+  <img class="a" id="book-zoom" alt="" style="left:94px;top:185px;width:248px;height:374px;object-fit:cover;border-radius:5px;z-index:52;opacity:0;transform:scale(.9);transition:.3s;pointer-events:none">
+  <div class="sheet" id="book-sheet" style="bottom:0;height:281px;border-radius:5px 5px 0 0" data-annotate="book-sheet">
+    <p class="a b f12" style="left:45px;top:22px" id="bs-title">Essentials Coding: Python for Beginners</p>
+    <p class="a r f10 half" style="left:45px;top:40px" id="bs-sub">Learn the fundamentals of Computer programming</p>
+    <button class="a r f12 press" style="left:43px;top:78px;display:flex;align-items:center;gap:8px" data-go="book"><img src="/sterling-demo/svg/info-45.svg" width="20" height="20" alt="">About book</button>
+    <button class="a r f12 press" style="left:42px;top:123px;display:flex;align-items:center;gap:8px" data-borrow><img src="/sterling-demo/svg/plus-46.svg" width="20" height="20" alt=""><span>Borrow</span></button>
+    <button class="a r f12 press" style="left:42px;top:168px;display:flex;align-items:center;gap:8px" data-save><img src="/sterling-demo/svg/bookmark-44.svg" width="20" height="20" alt=""><span>Save for later</span></button>
+    <div class="a" style="left:0;top:231px;width:428px;height:.5px;background:rgba(17,17,17,.15)"></div>
+    <button class="a m f12 half" style="left:157px;top:239px;width:114px;height:34px;text-align:center" id="book-close">Close</button>
+  </div>
+</section>
+
+<section class="scr" id="book" data-top="#ffffff" data-tab="book">
+  <div class="cv" style="height:1262px">
+    <button class="a" data-go="settings" aria-label="Profile and settings"><img class="ava" src="/sterling-demo/img/4c0caeaa4f.jpg" width="32" height="32" alt=""></button>
+    <button class="a press" data-back style="left:17px;top:145px" aria-label="Back"><img src="/sterling-demo/svg/back-49.svg" width="23" height="23" style="object-fit:none;object-position:0 0" alt=""></button>
+    <img class="a" id="bv-cover" src="/sterling-demo/img/b725f06459.png" style="left:126px;top:148px;width:169px;height:256px;object-fit:cover;border-radius:5px;box-shadow:1px 1px 2px rgba(0,0,0,.25)" alt="">
+    <p class="a c b f12" style="top:413px" id="bv-title">Essentials Coding:<br>Python for Beginners</p>
+    <p class="a c m f10 half" style="top:448px" id="bv-author">Michelle Anderson</p>
+    <div class="a" style="left:126px;top:480px;display:flex;align-items:center;gap:10px" data-annotate="book-actions">
+      <button class="btn sm" style="position:static" data-borrow>Borrow</button>
+      <button class="press" data-toast="Link copied" aria-label="Share"><img src="/sterling-demo/svg/share-2-47.svg" width="17" height="17" alt=""></button>
+      <button class="press" data-save aria-label="Save for later"><img src="/sterling-demo/svg/bookmark-48.svg" width="17" height="17" alt=""></button>
+    </div>
+    <p class="a b f12" style="left:20px;top:548px">About this book</p>
+    <p class="a r f11 lh15" style="left:20px;top:570px;width:388px">Sed do eiusmod temporLorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor,&nbsp; sed do eiusmod tempor,Sed do eiusmod temporLorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor,&nbsp; sed do eiusmod tempor.<br><br>Sed do eiusmod temporLorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor,&nbsp; sed do eiusmod tempor. Sed do eiusmod temporLorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor,&nbsp; sed do eiusmod tempor.</p>
+    <div class="a" style="left:1px;top:735px;width:428px;height:.5px;background:rgba(17,17,17,.15)"></div>
+    <p class="a b f12" style="left:20px;top:762px">Self Love and Positive Vibes</p>
+    <p class="a r f10 half" style="left:20px;top:780px">It’s both a science and an art</p>
+    <div class="rail" style="top:807px;height:194px;padding:0 20px;gap:30px">
+      <img class="hl" src="/sterling-demo/img/debd033fee.webp" alt="Big Boned">
+      <img class="hl" src="/sterling-demo/img/417c0b8072.webp" alt="Behind the Cover">
+    </div>
+    <p class="a m f12" style="left:20px;top:1037px">Topics in design</p>
+    <div class="rail" style="top:1070px;height:250px;padding:0 20px;gap:20px" data-list="lib-row3"></div>
+  </div>
+</section>
+
+<!-- ===================== Career counselling ===================== -->
+
+<section class="scr" id="coach" data-top="#ffffff" data-tab="none">
+  <div class="cv" style="height:1638px">
+    <button class="a" data-go="settings" aria-label="Profile and settings"><img class="ava" src="/sterling-demo/img/4c0caeaa4f.jpg" width="32" height="32" alt=""></button>
+    <p class="a c b f12" style="top:87px">Career Counselling</p>
+    <button class="a press" style="left:386px;top:86px" data-toast="Sorted by rating" aria-label="Sort"><img src="/sterling-demo/svg/sort-asc-61.svg" width="24" height="24" alt=""></button>
+    <div class="tabs" style="top:114px;height:61px" data-tabs>
+      <button style="left:27px;top:31px">Life/Health</button>
+      <button class="on" style="left:131px;top:31px;width:107px;text-align:center">Leadership</button>
+      <button style="left:278px;top:31px">Interview</button>
+      <button class="blue" style="left:358px;top:31px" data-toast="Showing every coach">View all</button>
+      <i class="line" style="left:131px;top:61px;width:107px"></i>
+    </div>
+    <div data-annotate="coach">
+      <img class="a" src="/sterling-demo/img/9d8fed8223.jpg" style="left:20px;top:222px;width:156px;height:202px;object-fit:cover;border-radius:5px" alt="Dr Shola Akindeyinde">
+      <p class="a b f15" style="left:194px;top:242px">Dr Shola Akindeyinde</p>
+      <p class="a b f10" style="left:193px;top:262px;color:#3d315b">Executive Career Coach</p>
+      <img class="a" src="/sterling-demo/svg/ratings-52.svg" width="95" height="15" style="left:194px;top:281px" alt="4.5 stars">
+      <p class="a m f11" style="left:194px;top:310px;width:206px;line-height:16px">Shola is an Executive Career Coach with 2000+ hours of coaching experience.</p>
+      <p class="a r f11" style="left:20px;top:454px;width:385px;line-height:16px">Working with highly talented and positive clients who want to achieve great results: Oliver specialises in role shaping, career change, personal and professional development, leadership coaching, performance, mindset, stress management, strategy and biohacking to ensure they get as much as they can from his programmes.<br><br>Creating personalised programmes for professionals who want to get to the next level or feel overwhelmed by their current situation. Oliver aims to supercharge his client's lives, trialling all of the latest techniques from science, creativity and productivity, diet and exercise, on himself first, only bringing the most powerful tools into his coaching.</p>
+      <button class="btn sm" style="left:19px;top:649px" id="book-session">Book a session</button>
+      <button class="a press" style="left:146px;top:659px" data-toast="Link copied" aria-label="Share"><img src="/sterling-demo/svg/share-2-47.svg" width="17" height="17" alt=""></button>
+    </div>
+    <div class="a" style="left:0;top:721px;width:428px;height:1px;background:rgba(17,17,17,.05)"></div>
+    <div id="coach-list"></div>
+    <button class="a c b f12" style="top:1240px" data-toast="That’s every coach for now">View More</button>
+    <div class="a" style="left:0;top:1295px;width:428px;height:1px;background:rgba(17,17,17,.05)"></div>
+    <h2 class="a b f15" style="left:30px;top:1319px">Reading Recommendation</h2>
+    <p class="a r f11 lh15" style="left:31px;top:1343px;width:385px">Grow as an individual through a transformative student experience that nurtures mind, body and spirit.</p>
+    <div class="rail" style="top:1388px;height:182px;padding:0 40px;gap:10px" data-list="tiles"></div>
+  </div>
+</section>
+
+<!-- ===================== Timetable ===================== -->
+
+<section class="scr" id="timetable" data-top="#ffffff" data-tab="none">
+  <div class="cv" style="height:1026px">
+    <button class="a" data-go="settings" aria-label="Profile and settings"><img class="ava" src="/sterling-demo/img/4c0caeaa4f.jpg" width="32" height="32" alt=""></button>
+    <p class="a b f12" style="left:181px;top:87px">November</p>
+    <img class="a" src="/sterling-demo/svg/vector-77.svg" width="10" height="5" style="left:247px;top:93px" alt="">
+    <div class="cal" style="top:152px;font-size:10px;font-weight:700;color:rgba(0,0,0,.4)" id="cal-head"></div>
+    <div class="a" style="left:19px;top:176px;width:389px;height:1px;background:rgba(0,0,0,.2)"></div>
+    <div class="cal" style="top:176px" id="cal" data-annotate="calendar"></div>
+    <div class="a" style="left:19px;top:232px;width:389px;border-top:1px dashed #cfe0ef"></div>
+    <div class="a" style="left:19px;top:288px;width:389px;border-top:1px dashed #cfe0ef"></div>
+    <div class="a" style="left:0;top:354px;width:428px;height:1px;background:rgba(17,17,17,.05)"></div>
+    <p class="a b f12" style="left:31px;top:378px;color:#5f5f5f" id="tt-day1">Monday, November 20</p>
+    <div class="tt" style="top:409px" data-list="slots"></div>
+    <div class="a" style="left:0;top:676px;width:428px;height:1px;background:rgba(17,17,17,.05)"></div>
+    <p class="a b f12" style="left:31px;top:693px;color:#5f5f5f" id="tt-day2">Tuesday, November 20</p>
+    <div class="tt" style="top:724px" data-list="slots"></div>
+  </div>
+</section>
+
+<!-- ===================== Courses ===================== -->
+
+<section class="scr" id="courses" data-top="#ffffff" data-tab="none">
+  <div class="cv" style="min-height:926px" id="courses-cv">
+    <button class="a press" data-back style="left:17px;top:55px" aria-label="Back"><img src="/sterling-demo/svg/back-49.svg" width="23" height="23" style="object-fit:none;object-position:0 0" alt=""></button>
+    <h1 class="a b f15" style="left:19px;top:134px">Courses List</h1>
+    <div class="a" style="left:0;top:194px;width:428px;height:1px;background:rgba(17,17,17,.06)"></div>
+    <div style="padding-top:195px;padding-bottom:70px" id="course-acc"></div>
+  </div>
+</section>
+
+<!-- One course page; its tabs, live-class button and upload sheet are states. -->
+<section class="scr" id="course" data-top="#f9c74f" data-tab="none">
+  <div class="cv" style="min-height:926px">
+    <div class="yhead"></div>
+    <button class="a press" data-back style="left:17px;top:55px" aria-label="Back"><img src="/sterling-demo/svg/back-49.svg" width="23" height="23" style="object-fit:none;object-position:0 0" alt=""></button>
+    <h1 class="a b f15" style="left:19px;top:134px" data-course-title>CMP 273 - Datasets, Strings &amp; Logic</h1>
+    <button class="a press" id="go-live" style="left:374px;top:138px;display:none" data-go="live" aria-label="Join live class"><img src="/sterling-demo/svg/group-90-83.svg" width="30" height="30" alt=""></button>
+    <p class="a f12" style="left:19px;top:158px"><span class="m">Lecturer:</span>&nbsp;&nbsp;<span class="r">Seth Godin</span></p>
+    <p class="a r f11 lh15" style="left:19px;top:182px;width:385px">Sed do eiusmod temporLorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor,&nbsp; sed do eiusmod tempor.</p>
+    <div class="a" style="left:0;top:229px;width:428px;height:1px;background:rgba(17,17,17,.06)"></div>
+    <div class="tabs" style="top:229px;height:46px" id="course-tabs" data-annotate="course-tabs">
+      <button style="left:20px;top:16px;width:129px;text-align:center" data-pane="assign">Assignments</button>
+      <button style="left:149px;top:16px;width:129px;text-align:center" data-pane="notes">Reading Notes</button>
+      <button style="left:278px;top:16px;width:129px;text-align:center" data-pane="lectures">Saved Lectures</button>
+      <i class="line" style="left:20px;top:45px;width:129px"></i>
+    </div>
+    <div data-pane-body="assign">
+      <div class="cols" style="top:299px;grid-template-columns:129px 1px 128px 1px 129px">
+        <span>Research Paper</span><i></i><span>Due - Today</span><i></i><button class="u press" data-upload>Submit</button>
+      </div>
+      <p class="a r f11 lh20" style="left:19px;top:326px;width:385px">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor,&nbsp; sed do eiusmod tempor. Sed do eiusmod temporLorem ipsum dolor sit ame.<br><br>See <button class="b u" style="color:#1a73e9" data-go="library">reading recommedation</button> for more information.</p>
+      <div class="sep" style="top:444px"></div>
+      <div class="cols" style="top:465px"><span>3000-Words Essay</span><i></i><button class="u press" data-go="grades">View Grade</button><i></i><span style="display:grid;place-items:center"><img src="/sterling-demo/svg/check-circle-2-82.svg" width="18" height="18" alt="Submitted"></span></div>
+      <div class="sep" style="top:502px"></div>
+      <div class="cols" style="top:524px"><span>2000-Words Essay</span><i></i><span>Due - 30/12/2020</span><i></i><button class="u press" data-upload>Submit</button></div>
+      <div class="sep" style="top:560px"></div>
+    </div>
+    <div data-pane-body="notes" hidden>
+      <p class="a r f11 lh20" style="left:20px;top:300px;width:385px" id="notes-text"></p>
+    </div>
+    <div data-pane-body="lectures" hidden>
+      <div class="rows" style="top:302px" data-list="saved"></div>
+    </div>
+  </div>
+  <div class="dim" id="up-dim" style="background:rgba(17,17,17,.3)"></div>
+  <div class="sheet" id="up-sheet" style="bottom:0;height:445px" data-annotate="upload">
+    <button class="a tap" id="up-drop" style="left:19px;top:26px;width:390px;height:327px;border-radius:10px;background:rgba(236,236,236,.1);border:1.5px dashed rgba(17,17,17,.25)">
+      <img class="a" src="/sterling-demo/svg/file-search-75.svg" width="75" height="75" style="left:158px;top:81px" alt="">
+      <span class="a c b f15" style="top:174px;color:rgba(17,17,17,.7)">Select the file you<br>want to upload</span>
+      <span class="a c r f9 lh15" style="top:282px;color:rgba(37,49,56,.5)">Maximum file size allowed: <b class="m">2MB</b></span>
+      <span class="a c m f9 lh15" style="top:297px;color:rgba(37,49,56,.5)">XLS, DOC, DOCX, PDF &amp; PPT</span>
+    </button>
+  </div>
+</section>
+
+<section class="scr" id="progress" data-top="#ffffff" data-tab="none">
+  <div class="cv" style="height:926px">
+    <h1 class="a b f15" style="left:19px;top:348px" id="up-state">Uploading...</h1>
+    <p class="a f12" style="left:19px;top:372px"><span class="m" id="up-label">Assignment:</span><span class="r" style="position:absolute;left:86px;white-space:nowrap">CMP 409 - Big Data Analysis Theory</span></p>
+    <div class="a" style="left:0;top:414px;width:428px;height:5px;background:#f9c74f" data-annotate="progress"><div id="up-bar" style="height:100%;width:0;background:#82589f"></div></div>
+    <button class="btn line" id="up-cancel" style="left:150px;top:445px;width:128px;height:36px;border-radius:2px">Cancel</button>
+    <button class="btn acc" id="up-submit" style="left:73px;top:455px;width:126px;height:34px;border-radius:2px;display:none">Submit</button>
+  </div>
+</section>
+
+<section class="scr" id="submitted" data-top="#ffffff" data-tab="none">
+  <div class="cv" style="height:926px">
+    <img class="a" id="done-gif" src="/sterling-demo/img/62874b4198.gif" width="300" height="300" style="left:64px;top:257px" alt="">
+    <h1 class="a c b f25" style="top:513px">Assignment submitted</h1>
+    <p class="a c m f12 lh18" style="top:555px">You’ve submitted assignment -<br>CMP 409 - Big Data Analysis Theory</p>
+  </div>
+</section>
+
+<!-- ===================== Video and live class ===================== -->
+
+<section class="scr" id="video" data-top="#ffffff" data-tab="none">
+  <div class="cv" style="height:1342px">
+    <button class="a press" data-back style="left:20px;top:55px" aria-label="Back"><img src="/sterling-demo/svg/back-49.svg" width="23" height="23" style="object-fit:none;object-position:0 0" alt=""></button>
+    <div class="a" style="left:0;top:138px;width:428px;height:406px" data-annotate="video-player">
+      <img src="/sterling-demo/img/a41478db07.jpg" style="width:428px;height:406px;object-fit:cover" alt="Lecture video">
+      <div class="a" style="inset:0;background:rgba(17,17,17,.2)"></div>
+      <button class="a" id="vid-play" style="left:137px;top:217px" aria-label="Play"><img src="/sterling-demo/svg/play-63.svg" width="154" height="60" alt=""></button>
+      <img class="a" src="/sterling-demo/svg/vector-67.svg" width="4" height="16" style="left:403px;top:97px" alt="">
+      <p class="a m f9 w" style="left:19px;top:366px" id="vid-t">00:55</p>
+      <div class="a" style="left:57px;top:368px;width:270px;height:10px"><img src="/sterling-demo/svg/video-timeline-64.svg" width="270" height="10" alt=""></div>
+      <p class="a m f9 w" style="left:339px;top:366px">02:55</p>
+      <button class="a" style="left:375px;top:367px" data-toast="Sound on" aria-label="Sound"><img src="/sterling-demo/svg/vector-66.svg" width="12" height="12" alt=""></button>
+      <button class="a" style="left:397px;top:367px" data-go="fullvideo" aria-label="Full screen"><img src="/sterling-demo/svg/vector-65.svg" width="10" height="10" alt=""></button>
+    </div>
+    <h1 class="a b f15" style="left:19px;top:555px">CMP 273 - Datasets, Strings &amp; Logic</h1>
+    <p class="a f12" style="left:19px;top:579px"><span class="m">Lecturer:</span>&nbsp;&nbsp;<span class="r">Seth Godin</span></p>
+    <p class="a r f11 lh15" style="left:19px;top:603px;width:385px">Sed do eiusmod temporLorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor,&nbsp; sed do eiusmod tempor.</p>
+    <div class="a" style="left:0;top:648px;width:428px;height:1px;background:rgba(17,17,17,.06)"></div>
+    <div class="tabs" style="top:648px;height:40px" data-tabs>
+      <button class="on" style="left:19px;top:12px;width:200px;text-align:center;color:#ababab">Transcript</button>
+      <button style="left:219px;top:12px;width:194px;text-align:center;color:#ababab">Notes</button>
+      <i class="line" style="left:19px;top:39px;width:200px"></i>
+    </div>
+    <p class="a r f11 lh20" style="left:19px;top:707px;width:385px" id="transcript"></p>
+  </div>
+</section>
+
+<section class="scr" id="fullvideo" data-status="light" data-top="transparent">
+  <div class="cv" style="height:926px;background:#111">
+    <div class="a" style="left:-249px;top:249px;width:926px;height:428px;transform:rotate(90deg);background:url(/sterling-demo/img/a068992d67.jpg) center/cover"></div>
+    <div class="a" style="inset:0;background:rgba(17,17,17,.25)"></div>
+    <button class="a" style="left:184px;top:386px" id="fv-play" aria-label="Play"><img src="/sterling-demo/svg/play-68.svg" width="60" height="155" alt=""></button>
+    <button class="a press" style="left:369px;top:40px" data-back aria-label="Exit full screen"><img src="/sterling-demo/svg/back-69.svg" width="59" height="23" alt=""></button>
+    <img class="a" src="/sterling-demo/svg/video-timeline-71.svg" width="10" height="720" style="left:58px;top:78px" alt="">
+    <p class="a m f9 w" style="left:52px;top:44px;transform:rotate(90deg)">00:55</p>
+    <p class="a m f9 w" style="left:52px;top:815px;transform:rotate(90deg)">02:55</p>
+    <img class="a" src="/sterling-demo/svg/vector-72.svg" width="12" height="12" style="left:58px;top:847px" alt="">
+    <img class="a" src="/sterling-demo/svg/vector-73.svg" width="11" height="11" style="left:58px;top:870px" alt="">
+    <img class="a" src="/sterling-demo/svg/vector-70.svg" width="16" height="4" style="left:371px;top:877px" alt="">
+  </div>
+</section>
+
+<section class="scr" id="live" data-top="#ffffff">
+  <div class="cv" style="height:926px">
+    <img class="a" src="/sterling-demo/renders/591-3342.png" width="429" height="865" style="left:0;top:1px" alt="Lecturer on camera">
+    <div class="a" style="left:0;top:0;width:428px;height:136px;background:#fff"></div>
+    <img class="a" src="/sterling-demo/svg/vector-78.svg" width="4" height="17" style="left:20px;top:96px" alt="">
+    <p class="a b f15" style="left:168px;top:96px">CMP 409</p>
+    <button class="a" style="left:245px;top:94px" id="live-sound" aria-label="Sound"><img src="/sterling-demo/svg/volume-x-80.svg" width="24" height="24" alt=""></button>
+    <button class="a press" style="left:389px;top:96px" data-back aria-label="Leave class"><img src="/sterling-demo/svg/log-out-79.svg" width="20" height="20" alt=""></button>
+    <div class="a" style="left:0;top:866px;width:428px;height:60px" data-annotate="live-controls">
+      <img src="/sterling-demo/svg/call-menu-81.svg" width="428" height="60" alt="">
+      <nav class="a" style="inset:10px 0 0;display:grid;grid-template-columns:repeat(4,1fr)">
+        <button data-toast="You’re muted" aria-label="Microphone"></button>
+        <button data-toast="Hand raised" aria-label="Raise hand"></button>
+        <button data-toast="Class chat is read-only in this demo" aria-label="Chat"></button>
+        <button data-toast="This class is being recorded" aria-label="Recording"></button>
+      </nav>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== Inbox and chat ===================== -->
+
+<section class="scr" id="inbox" data-top="#ffffff" data-tab="mail">
+  <div class="cv inbox" style="height:926px">
+    <button class="a" data-go="settings" aria-label="Profile and settings"><img class="ava" src="/sterling-demo/img/4c0caeaa4f.jpg" width="32" height="32" alt=""></button>
+    <h1 class="a c b f15" style="top:88px">Inbox</h1>
+    <button class="a press" style="left:388px;top:87px;padding:4px" data-toast="New messages are off in this demo" aria-label="New message"><img src="/sterling-demo/svg/vector-94.svg" width="13" height="13" alt=""></button>
+    <div class="tabs" style="top:160px;height:47px" id="inbox-tabs" data-annotate="inbox-tabs">
+      <button class="on" style="left:20px;top:16px;width:194px;text-align:center" data-box="friends">Friends</button>
+      <button style="left:214px;top:16px;width:193px;text-align:center" data-box="groups">Groups</button>
+      <i class="a" style="left:20px;top:46px;width:387px;height:1px;background:rgba(17,17,17,.3)"></i>
+      <i class="line" style="left:20px;top:45.5px;width:194px;height:1.5px"></i>
+    </div>
+    <div class="a" style="left:0;top:218px;width:428px" id="inbox-list"></div>
+  </div>
+</section>
+
+<section class="scr" id="chat" data-top="#ffffff">
+  <div class="cv" style="min-height:926px" id="chat-cv">
+    <button class="a press" data-back style="left:17px;top:37px" aria-label="Back"><img src="/sterling-demo/svg/back-49.svg" width="23" height="23" style="object-fit:none;object-position:0 0" alt=""></button>
+    <div class="a" style="left:45px;top:78px;display:flex" id="chat-avatars"></div>
+    <p class="a b f11" style="left:44px;top:101px" id="chat-name">Gastronomic Pleasure</p>
+    <button class="a press" style="left:363px;top:89px" id="chat-add" data-toast="Invite link copied" aria-label="Add people"><img src="/sterling-demo/svg/vector-90.svg" width="20" height="15" alt=""></button>
+    <img class="a" src="/sterling-demo/svg/vector-91.svg" width="4" height="16" style="left:403px;top:89px" alt="">
+    <div class="msgs" style="top:0" id="msgs"></div>
+  </div>
+  <form class="chatbar" id="composer" data-annotate="composer">
+    <img class="a" src="/sterling-demo/svg/group-69-89.svg" width="377" height="40" style="left:16px;top:10px" alt="">
+    <input id="chat-input" placeholder="" aria-label="Message" autocomplete="off">
+    <button class="a" style="left:357px;top:10px;width:40px;height:40px" aria-label="Send"></button>
+  </form>
+</section>
+
+<!-- ===================== Settings and login ===================== -->
+
+<section class="scr" id="settings" data-status="light" data-top="#3d315b" data-tab="none">
+  <div class="cv list" style="height:945px" data-annotate="settings-list">
+    <div class="a" style="left:0;top:0;width:428px;height:348px;background:#3d315b"></div>
+    <button class="a press" data-back style="left:30px;top:72px" aria-label="Back"><img src="/sterling-demo/svg/back-9.svg" width="34" height="34" style="object-fit:none;object-position:0 0" alt=""></button>
+    <img class="a" src="/sterling-demo/img/4c0caeaa4f.jpg" style="left:156px;top:133px;width:115px;height:115px;border-radius:50%;object-fit:cover;background:#c4c4c4" alt="Israel Adesanya">
+    <p class="a c b f15 w" style="top:261px">Israel Adesanya</p>
+    <p class="a c m f12 lh18 w" style="top:287px">stu8364332-1@sterlinguniversity.edu</p>
+    <button class="item" style="top:348px;height:58px" data-go="details" data-mode="settings"><span class="a b f12 lh18" style="left:29px;top:14px">Personal Details</span><span class="a r f12 lh18" style="left:29px;top:31px">Full name, contact details, etc</span></button>
+    <button class="item" style="top:406px" data-go="details" data-mode="settings" data-scroll="621"><span class="a b f12 lh18" style="left:30px;top:11px">Academic Information</span><span class="a r f12 lh18" style="left:29px;top:29px">Please contact the school admin to make changes</span></button>
+    <button class="item" style="top:461px" data-go="notify" data-mode="settings"><span class="a b f12 lh18" style="left:30px;top:11px">Notification</span><span class="a r f12 lh18" style="left:30px;top:29px">Turn on/off updates</span></button>
+    <button class="item" style="top:516px" data-toast="Downloads save over Wi-Fi only"><span class="a b f12 lh18" style="left:30px;top:20px">Download Settings</span></button>
+    <button class="item" style="top:571px" data-go="coach"><span class="a b f12 lh18" style="left:30px;top:20px">Help</span></button>
+    <button class="item" style="top:626px" data-toast="Thanks, feedback is noted"><span class="a b f12 lh18" style="left:30px;top:20px">Feedback</span></button>
+    <button class="item" style="top:681px" data-go="login" data-reset><span class="a b f12 lh18" style="left:29px;top:20px">Log out</span></button>
+    <div class="ln" style="top:406px"></div><div class="ln" style="top:461px"></div><div class="ln" style="top:516px"></div><div class="ln" style="top:571px"></div><div class="ln" style="top:626px"></div><div class="ln" style="top:681px"></div>
+    <img class="a" src="/sterling-demo/svg/group-40-10.svg" width="8" height="287" style="left:367px;top:373.7px;pointer-events:none" alt="">
+  </div>
+</section>
+
+<section class="scr" id="login" data-top="#ffffff">
+  <div class="cv" style="height:926px">
+    <button class="a press" data-go="start" data-reset style="left:30px;top:72px" aria-label="Back"><img src="/sterling-demo/svg/back-6.svg" width="34" height="34" style="object-fit:none;object-position:0 0" alt=""></button>
+    <h1 class="a c b f25" style="top:350px">Login with your Pin</h1>
+    <p class="a c r f12 lh18" style="top:391px">Enter 4-digit code</p>
+    <div class="pins" style="top:438px" data-pins="4" data-next="dashboard"></div>
+    <div class="keypad" style="top:542px" data-pad="fingerprint"></div>
+    <button class="a c m f9" style="top:878px" data-go="sid">Forgot your PIN?</button>
+  </div>
+</section>
+
+<section class="scr" id="sid" data-top="#ffffff">
+  <div class="cv" style="height:926px">
+    <button class="a press" data-back style="left:30px;top:72px" aria-label="Back"><img src="/sterling-demo/svg/back-6.svg" width="34" height="34" style="object-fit:none;object-position:0 0" alt=""></button>
+    <h1 class="a c b f25" style="top:350px">Enter your student ID</h1>
+    <p class="a c r f12" style="top:391px">Please type your student id number in the box below</p>
+    <input class="field" style="top:452px" placeholder="STU - 012345" inputmode="numeric" autocomplete="off">
+    <p class="a m f9" style="left:46px;top:502px">Where is my <button class="u" data-toast="Your student ID is on your admission letter">Student Id</button>?</p>
+    <button class="btn" style="left:37px;top:542px" data-go="pin">Get Started</button>
+    <button class="a c m f9" style="top:877px" data-toast="The school admin has been notified">Do you need help? Contact the school admin</button>
+  </div>
+</section>
+
+<section class="scr" id="pin" data-top="#ffffff">
+  <div class="cv" style="height:926px">
+    <button class="a press" data-back style="left:30px;top:72px" aria-label="Back"><img src="/sterling-demo/svg/back-6.svg" width="34" height="34" style="object-fit:none;object-position:0 0" alt=""></button>
+    <h1 class="a c b f25" style="top:350px">Enter your 4-digit pin</h1>
+    <p class="a c r f12" style="top:390px">Please enter your 4-digit pin below</p>
+    <div class="pins" style="top:451px" data-pins="4" data-next="dashboard"></div>
+    <div class="keypad" style="top:527px" data-pad="fingerprint-small"></div>
+    <button class="a c m f9" style="top:877px" data-go="otp">Forgot your passcode?</button>
+  </div>
+</section>
+
+<div id="top"></div>
+<div id="tabbar">
+  <img src="/sterling-demo/svg/menu-17.svg" width="428" height="60" alt="">
+  <nav>
+    <button data-tab-go="academics" aria-label="Academics"></button>
+    <button data-tab-go="grades" aria-label="Grades"></button>
+    <button data-tab-go="library" aria-label="Library"></button>
+    <button data-tab-go="inbox" aria-label="Inbox"></button>
+  </nav>
+</div>
+<div id="toast" role="status"></div>
+</div>
+<script src="/sterling-demo/app.js"></script>
+</body>
+</html>

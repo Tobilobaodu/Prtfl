@@ -3,6 +3,7 @@
 import * as React from "react"
 import * as styles from "./DeviceDemo.module.css"
 import { DemoLink } from "./LiveDemoLink"
+import PhoneHome, { launchFrames } from "./PhoneHome"
 
 /**
  * The engine behind the Phone Demo and Browser Demo blocks (PhoneDemo.js,
@@ -30,6 +31,14 @@ import { DemoLink } from "./LiveDemoLink"
  *
  * Reading inside the iframe needs the demo to be served from this site; a demo
  * elsewhere still shows and works, just without notes.
+ *
+ * The phone can show its demo three ways, picked with `shows`:
+ * - "app": the phone's home screen (PhoneHome.js) with the demo's app icon
+ *   among others. Tapping it opens the app from the icon, as a phone does;
+ *   the bar at the bottom (swipe up or click) goes back home, and opening it
+ *   again picks up where it was. Needs appName and appIcon.
+ * - "website": the page in a phone browser, with its address at the bottom.
+ * - unset: the demo fills the screen, as blocks did before this option.
  */
 
 const DEVICES = {
@@ -37,19 +46,35 @@ const DEVICES = {
   phone: { w: 450, h: 920, screen: { x: 24, y: 23, w: 402, h: 874 }, top: 54 },
   browser: { w: 1500, h: 860, screen: { x: 30, y: 123, w: 1440, h: 703 }, top: 0 },
 }
+const EASE = "cubic-bezier(.2,.9,.25,1)" // app opening and closing
 const NOTE_W = 220
 const GAP = 32 // between the phone and a note column
 const WIDE_PHONE_W = 360
 
-const DeviceDemo = ({ demo, linkUrl, linkLabel, caption, statusBar = "dark", device = "phone", notes = [] }) => {
+const DeviceDemo = ({
+  demo, linkUrl, linkLabel, caption, statusBar = "dark", device = "phone", notes = [],
+  shows, appName, appIcon, appColor,
+}) => {
   const kind = device === "browser" ? "browser" : "phone"
   const dev = DEVICES[kind]
   const src = demo || linkUrl
   const list = (notes || []).filter((n) => n && n.target && n.title)
   const hasNotes = list.length > 0
+  const iconUrl = typeof appIcon === "string" ? appIcon : appIcon?.asset?.url
+  const mode = kind !== "phone" ? "plain"
+    : shows === "app" && appName && iconUrl ? "app"
+    : shows === "website" ? "website"
+    : "plain"
+  const appBg = appColor || "#ffffff"
+  // Parts under the status bar can't be seen; a website starts below it.
+  const top = mode === "website" ? 0 : dev.top
 
   const [showNotes, setShowNotes] = React.useState(true)
   const [frameKey, setFrameKey] = React.useState(0)
+  const [started, setStarted] = React.useState(false) // app: has it been launched?
+  const [open, setOpen] = React.useState(false) // app: is it on screen?
+  const [hint, setHint] = React.useState(true) // app: ring round the icon until first opened
+  const [address, setAddress] = React.useState("")
 
   const stageRef = React.useRef(null)
   const sizerRef = React.useRef(null)
@@ -62,12 +87,63 @@ const DeviceDemo = ({ demo, linkUrl, linkLabel, caption, statusBar = "dark", dev
   const pinRefs = React.useRef([])
   const itemRefs = React.useRef([])
   const hover = React.useRef(-1)
+  const statusRef = React.useRef(null)
+  const screenRef = React.useRef(null)
+  const homeRef = React.useRef(null)
+  const iconRef = React.useRef(null)
+  const viewRef = React.useRef(null)
+  const innerRef = React.useRef(null)
+  const splashRef = React.useRef(null)
+  const coverRef = React.useRef(null)
+  const openRef = React.useRef(false)
+  const demoTone = React.useRef(null)
+
+  // Status bar colour (the home bar at the bottom is drawn with it): light over the home screen, dark over a
+  // phone browser, otherwise the demo's own choice or the block's setting.
+  const paintTone = React.useCallback(() => {
+    const splash = splashRef.current && splashRef.current.style.opacity !== "0"
+    const t = mode === "website" ? "dark"
+      : mode === "app" && !openRef.current ? "light"
+      : mode === "app" && splash ? (isDark(appBg) ? "light" : "dark")
+      : demoTone.current || statusBar
+    const light = t === "light"
+    if (statusRef.current) statusRef.current.dataset.tone = light ? "light" : "dark"
+  }, [mode, statusBar, appBg])
+  React.useEffect(paintTone, [paintTone])
+
+  // The address shown in the phone browser: this site's host and the page.
+  React.useEffect(() => {
+    if (mode !== "website" || !src) return
+    try {
+      const u = new URL(src, window.location.href)
+      setAddress((u.host + u.pathname).replace(/\/$/, ""))
+    } catch { setAddress(src) }
+  }, [mode, src])
 
   // Tapping a part that has a note flashes the note.
   const onFrameLoad = React.useCallback(() => {
+    // An app's frame has no page until it is first opened.
+    if (mode === "app" && !frameRef.current?.getAttribute("src")) return
+    // The app has loaded behind its launch screen: let it show.
+    if (splashRef.current) setTimeout(() => { if (splashRef.current) splashRef.current.style.opacity = 0; paintTone() }, 120)
     let doc
     try { doc = frameRef.current.contentDocument } catch { return }
     if (!doc) return
+    // A demo can set the status bar per screen with
+    // <html data-status-bar="light|dark">; otherwise the block's setting is used.
+    const root = doc.documentElement
+    const tone = () => {
+      demoTone.current = root.dataset.statusBar || null
+      paintTone()
+    }
+    tone()
+    new MutationObserver(tone).observe(root, { attributes: true, attributeFilter: ["data-status-bar"] })
+    // Phone browsers float their scrollbar over the page; hide the desktop one.
+    if (mode === "website" && doc.head) {
+      const css = doc.createElement("style")
+      css.textContent = "html{scrollbar-width:none}html::-webkit-scrollbar{display:none}"
+      doc.head.append(css)
+    }
     doc.addEventListener("click", (e) => {
       const part = e.target.closest?.("[data-annotate]")
       if (!part) return
@@ -80,7 +156,72 @@ const DeviceDemo = ({ demo, linkUrl, linkLabel, caption, statusBar = "dark", dev
         }
       })
     }, true)
-  }, [list.map((n) => n.target).join()]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [list.map((n) => n.target).join(), paintTone, mode]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  /* ---- App: open from the icon, back to the home screen ---- */
+  const iconBox = () => {
+    const s = screenRef.current.getBoundingClientRect()
+    const r = iconRef.current.getBoundingClientRect()
+    const k = s.width / dev.screen.w
+    return { x: (r.left - s.left) / k, y: (r.top - s.top) / k, w: r.width / k, h: r.height / k }
+  }
+  const showCover = (b, from, to, duration, delay) => {
+    const c = coverRef.current
+    Object.assign(c.style, { left: `${b.x}px`, top: `${b.y}px`, width: `${b.w}px`, height: `${b.h}px` })
+    c.animate([{ opacity: from }, { opacity: to }], { duration: Math.max(1, duration), delay, fill: "both" })
+  }
+  const launch = () => {
+    if (openRef.current) return
+    openRef.current = true
+    setOpen(true)
+    setHint(false)
+    if (!started) {
+      splashRef.current.style.opacity = 1
+      setStarted(true)
+    }
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    const d = reduce ? 1 : 460
+    const b = iconBox()
+    const f = launchFrames(b, dev.screen)
+    viewRef.current.style.visibility = "visible"
+    viewRef.current.animate(f.clip, { duration: d, easing: EASE })
+    innerRef.current.animate(f.move, { duration: d, easing: EASE })
+    homeRef.current.animate(f.home, { duration: d, easing: EASE, fill: "forwards" })
+    showCover(b, 1, 0, d * 0.35, 0)
+    setTimeout(paintTone, d / 2)
+  }
+  const goHome = () => {
+    if (!openRef.current) return
+    openRef.current = false
+    setOpen(false)
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    const d = reduce ? 1 : 380
+    const b = iconBox()
+    const f = launchFrames(b, dev.screen)
+    viewRef.current.animate([...f.clip].reverse(), { duration: d, easing: EASE })
+    innerRef.current.animate([...f.move].reverse(), { duration: d, easing: EASE })
+    const h = homeRef.current.animate([...f.home].reverse(), { duration: d, easing: EASE, fill: "forwards" })
+    showCover(b, 0, 1, d * 0.4, d * 0.6)
+    h.onfinish = () => { if (!openRef.current && viewRef.current) viewRef.current.style.visibility = "hidden" }
+    paintTone()
+  }
+  // The home bar: a swipe up, or a click.
+  const swipe = React.useRef(null)
+  const onBarDown = (e) => { swipe.current = e.clientY; e.currentTarget.setPointerCapture?.(e.pointerId) }
+  const onBarUp = (e) => { if (swipe.current !== null && swipe.current - e.clientY >= -4) goHome(); swipe.current = null }
+
+  const reset = () => {
+    if (mode === "app") {
+      openRef.current = false
+      setOpen(false)
+      setStarted(false)
+      demoTone.current = null
+      homeRef.current?.getAnimations().forEach((a) => a.cancel())
+      if (viewRef.current) viewRef.current.style.visibility = "hidden"
+      paintTone()
+    }
+    setFrameKey((k) => k + 1)
+  }
 
   React.useEffect(() => {
     const stage = stageRef.current
@@ -108,6 +249,7 @@ const DeviceDemo = ({ demo, linkUrl, linkLabel, caption, statusBar = "dark", dev
 
       let doc, win
       try { doc = frameRef.current.contentDocument; win = frameRef.current.contentWindow } catch { /* another site */ }
+      if (mode === "app" && !openRef.current) doc = null // on the home screen
 
       const S = stage.getBoundingClientRect()
       const F = frameRef.current.getBoundingClientRect()
@@ -120,7 +262,7 @@ const DeviceDemo = ({ demo, linkUrl, linkLabel, caption, statusBar = "dark", dev
       let lit = null
 
       list.forEach((n, i) => {
-        const loc = doc && win ? locate(doc, win, n.target, dev.top) : null
+        const loc = doc && win ? locate(doc, win, n.target, top) : null
         const parts = [noteRefs.current[i], pinRefs.current[i], ...linePair(linesRef.current, i)]
         for (const el of parts) if (el) el.style.opacity = loc ? 1 : 0
         const note = noteRefs.current[i]
@@ -178,7 +320,7 @@ const DeviceDemo = ({ demo, linkUrl, linkLabel, caption, statusBar = "dark", dev
     io.observe(stage)
     update()
     return () => { io.disconnect(); if (raf) cancelAnimationFrame(raf) }
-  }, [hasNotes, list.length, kind]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [hasNotes, list.length, kind, mode]) // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!src) return null
 
@@ -189,7 +331,7 @@ const DeviceDemo = ({ demo, linkUrl, linkLabel, caption, statusBar = "dark", dev
           <label>
             <input type="checkbox" checked={showNotes} onChange={(e) => setShowNotes(e.target.checked)} /> Show notes
           </label>
-          <button type="button" onClick={() => setFrameKey((k) => k + 1)}>Reset demo</button>
+          <button type="button" onClick={reset}>Reset demo</button>
         </div>
       )}
 
@@ -210,20 +352,78 @@ const DeviceDemo = ({ demo, linkUrl, linkLabel, caption, statusBar = "dark", dev
               )}
               <div
                 className={styles.screen}
+                ref={screenRef}
+                data-mode={mode}
                 style={{ left: dev.screen.x, top: dev.screen.y, width: dev.screen.w, height: dev.screen.h }}
               >
-                <iframe
-                  key={frameKey}
-                  ref={frameRef}
-                  src={src}
-                  title={caption || "Interactive app demo"}
-                  loading="lazy"
-                  onLoad={onFrameLoad}
-                />
+                {mode === "app" ? (
+                  <>
+                    <div className={styles.homeLayer} ref={homeRef}>
+                      <PhoneHome
+                        ref={iconRef}
+                        appName={appName}
+                        appIcon={iconUrl}
+                        appColor={appBg}
+                        hint={hint}
+                        hidden={open}
+                        onOpen={launch}
+                      />
+                    </div>
+                    <div className={styles.appView} ref={viewRef} aria-hidden={!open}>
+                      <div className={styles.appInner} ref={innerRef}>
+                        <iframe
+                          key={frameKey}
+                          ref={frameRef}
+                          src={started ? src : undefined}
+                          title={caption || `${appName} app demo`}
+                          tabIndex={open ? 0 : -1}
+                          onLoad={onFrameLoad}
+                        />
+                        <div className={styles.splash} ref={splashRef} style={{ background: appBg }}>
+                          <img src={iconUrl} alt="" draggable="false" />
+                        </div>
+                      </div>
+                      <div className={styles.iconCover} ref={coverRef} style={{ background: appBg }}>
+                        <img src={iconUrl} alt="" draggable="false" />
+                      </div>
+                    </div>
+                    {open && (
+                      <button
+                        type="button"
+                        className={styles.homeButton}
+                        onPointerDown={onBarDown}
+                        onPointerUp={onBarUp}
+                        onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && goHome()}
+                        aria-label="Go to the home screen"
+                        title="Swipe up or click to go home"
+                      />
+                    )}
+                  </>
+                ) : (
+                  <iframe
+                    key={frameKey}
+                    ref={frameRef}
+                    src={src}
+                    title={caption || "Interactive app demo"}
+                    loading="lazy"
+                    onLoad={onFrameLoad}
+                  />
+                )}
+                {mode === "website" && (
+                  <div className={styles.browserBar}>
+                    <div className={styles.address}>
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>
+                      <span>{address}</span>
+                    </div>
+                    <button type="button" className={styles.reload} onClick={() => setFrameKey((k) => k + 1)} aria-label="Reload the page">
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5" /></svg>
+                    </button>
+                  </div>
+                )}
               </div>
               {kind === "phone" && (
                 <>
-                  <div className={styles.status} data-tone={statusBar === "light" ? "light" : "dark"} aria-hidden="true" />
+                  <div className={styles.status} ref={statusRef} data-tone={statusBar === "light" ? "light" : "dark"} aria-hidden="true" />
                   <img className={styles.bezel} src="/device/iphone-bezel.png" alt="" draggable="false" />
                 </>
               )}
@@ -297,5 +497,14 @@ function linePair(svg, i) {
 }
 
 const clamp = (v, lo, hi) => Math.min(Math.max(v, lo), hi)
+
+/** Whether a #rgb or #rrggbb colour is dark enough to need light text on it. */
+function isDark(hex) {
+  const m = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(hex || "")
+  if (!m) return false
+  const h = m[1].length === 3 ? m[1].replace(/./g, "$&$&") : m[1]
+  const [r, g, b] = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16))
+  return 0.299 * r + 0.587 * g + 0.114 * b < 150
+}
 
 export default DeviceDemo

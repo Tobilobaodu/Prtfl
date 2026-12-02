@@ -199,6 +199,7 @@ export const CASE_STUDY_BODY = `
       image{ ..., asset-> },
       beforeImage{ ..., asset-> },
       afterImage{ ..., asset-> },
+      appIcon{ ..., asset-> },
       pods[]{ ..., image{ ..., asset-> }, icon{ ..., asset-> } }
     },
     project->{ "id": _id, title, client, year, projectType, introText, shortDescription },

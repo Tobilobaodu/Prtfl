@@ -1,0 +1,5 @@
+<svg width="10" height="720" viewBox="0 0 10 720" fill="none" xmlns="http://www.w3.org/2000/svg">
+<line x1="5" x2="5" y2="720" stroke-width="2" stroke="white"/>
+<line x1="5" x2="5" y2="300" stroke-width="2" stroke="#111111"/>
+<path d="M0 302C0 304.761 2.23858 307 5 307C7.76142 307 10 304.761 10 302C10 299.239 7.76142 297 5 297C2.23858 297 0 299.239 0 302Z" fill="#111111"/>
+</svg>

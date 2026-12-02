@@ -32,6 +32,7 @@ export const DEMOS = [
   {title: 'Motomi: Car care page', value: '/motomi-demo/car-care'},
   {title: 'Motomi: Contact page', value: '/motomi-demo/contact'},
   {title: 'Sample mobile app (placeholder for the Phone Demo block)', value: '/sample-app-demo'},
+  {title: 'Sterling University: Student app (Phone Demo)', value: '/sterling-demo'},
 ]
 
 /**

@@ -55,6 +55,13 @@ const PHONE_NOTES = [
   { target: "freeze", side: "left", title: "Freeze in one tap", text: "Freezing a lost card used to be three screens deep. It now sits on Cards." },
   { target: "sheet", side: "right", title: "Bottom sheets", text: "Actions open in a sheet, so people never lose their place." },
 ]
+// Sample notes for the Sterling demo: they describe what each part is, as placeholders.
+const STERLING_NOTES = [
+  { target: "pin-pad", side: "left", title: "PIN pad", text: "Type any PIN; the confirm step checks it matches." },
+  { target: "lectures", side: "right", title: "Today's lectures", text: "Tap a lecture to open its course page and join the live class." },
+  { target: "assignments", side: "left", title: "Assignments", text: "Submit opens the upload sheet, then shows the upload's progress." },
+  { target: "composer", side: "right", title: "Chat", text: "Type a message and send it; it appears in the thread." },
+]
 import SpacingGuides from "./SpacingGuides"
 import DemoPromptPicker from "./DemoPromptPicker"
 
@@ -571,6 +578,22 @@ export default async function CsComponentsPage() {
                   caption="Placeholder app, built at the iPhone screen size."
                   notes={PHONE_NOTES}
                 />
+              </Item>
+
+              <Item type="phoneDemo" note="Shows: Mobile app. Tap the Sterling icon to open it; swipe up on the bar at the bottom to go home">
+                <PhoneDemo
+                  demo="/sterling-demo"
+                  shows="app"
+                  appName="Sterling"
+                  appIcon="/sterling-demo/app-icon.svg"
+                  appColor="#3d315b"
+                  caption="Sterling University student app, built from the Figma file."
+                  notes={STERLING_NOTES}
+                />
+              </Item>
+
+              <Item type="phoneDemo" note="Shows: Website or web app. The page in a phone browser">
+                <PhoneDemo demo="/motomi-demo" shows="website" caption="The Motomi site at phone width." />
               </Item>
 
               <Item type="phoneDemo" note="No notes: just the phone and the link">

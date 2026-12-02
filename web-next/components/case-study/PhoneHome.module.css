@@ -1,0 +1,157 @@
+/* The phone home screen (PhoneHome.js), at the screen's 402 x 874. */
+
+.home {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  transform-origin: 50% 50%;
+  font-family: var(--font-nhd), "Helvetica Neue", Arial, sans-serif;
+}
+
+.wall {
+  position: absolute;
+  inset: -20px;
+  background:
+    radial-gradient(60% 45% at 15% 20%, #8c6fd6 0%, transparent 70%),
+    radial-gradient(55% 40% at 90% 35%, #e58ab0 0%, transparent 70%),
+    radial-gradient(70% 50% at 40% 85%, #3b7fd9 0%, transparent 70%),
+    linear-gradient(160deg, #2d2350 0%, #1d2a5c 55%, #10193b 100%);
+}
+
+.grid {
+  position: absolute;
+  left: 22px;
+  right: 22px;
+  top: 76px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  row-gap: 22px;
+}
+
+.app {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  font: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.icon {
+  position: relative;
+  width: 62px;
+  height: 62px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+  transition: transform 0.15s, filter 0.15s;
+}
+
+.app:active .icon { transform: scale(0.92); filter: brightness(0.85); }
+.app:focus-visible .icon { outline: 2px solid #fff; outline-offset: 3px; }
+
+.icon img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+.icon svg {
+  width: 34px;
+  height: 34px;
+  fill: none;
+  stroke: #fff;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.label {
+  font-size: 11.5px;
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+  white-space: nowrap;
+  letter-spacing: 0.1px;
+}
+
+.cal { background: #fff; display: flex; flex-direction: column; justify-content: center; }
+.cal b { font-size: 9.5px; font-weight: 500; color: #e5484d; letter-spacing: 0.5px; line-height: 1; }
+.cal span { font-size: 30px; line-height: 1; color: #111; margin-top: 2px; }
+
+/* A soft ring round the demo's app until it is first opened. */
+.ring { position: relative; display: block; border-radius: 14px; }
+.ring[data-on="true"]::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 18px;
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  pointer-events: none;
+  animation: ring 1.8s ease-out 1s infinite;
+  opacity: 0;
+}
+
+@keyframes ring {
+  0% { opacity: 0; transform: scale(0.9); }
+  30% { opacity: 1; }
+  100% { opacity: 0; transform: scale(1.15); }
+}
+
+.search {
+  position: absolute;
+  left: 50%;
+  top: 718px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 30px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(20px);
+  color: #fff;
+  font-size: 13px;
+}
+
+.search svg { width: 13px; height: 13px; stroke: #fff; stroke-width: 2.4; fill: none; }
+
+.dock {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 12px;
+  height: 92px;
+  border-radius: 34px;
+  background: rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(24px) saturate(1.4);
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  place-items: center;
+  padding: 0 10px;
+}
+
+.toast {
+  position: absolute;
+  left: 50%;
+  top: 60px;
+  transform: translate(-50%, -8px);
+  padding: 9px 14px;
+  border-radius: 14px;
+  background: rgba(30, 30, 35, 0.85);
+  color: #fff;
+  font-size: 12.5px;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.2s, transform 0.2s;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.toast[data-on="true"] { opacity: 1; transform: translate(-50%, 0); }
+
+@media (prefers-reduced-motion: reduce) {
+  .ring[data-on="true"]::after { animation: none; opacity: 1; }
+}
