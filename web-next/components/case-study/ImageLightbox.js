@@ -64,6 +64,9 @@ const ImageLightbox = ({ images = [], index, onClose, onIndexChange }) => {
   const url = image?.asset?.url
 
   return (
+    // The backdrop click below is a mouse-only shortcut. Keyboard users already
+    // close with Esc (onCancel) and page with the arrow keys (window listener).
+    // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions
     <dialog
       ref={dialogRef}
       className={styles.dialog}

@@ -302,6 +302,11 @@ export default function PortfolioContent({ projects }) {
           letter-spacing: 0.42px;
           color: var(--grey-misty);
           max-width: 90%;
+          display: -webkit-box;
+          -webkit-line-clamp: 3;
+          line-clamp: 3;
+          -webkit-box-orient: vertical;
+          overflow: hidden;
         }
 
         .default-state .project-meta {
@@ -358,7 +363,8 @@ export default function PortfolioContent({ projects }) {
           margin-bottom: 20px;
           max-width: 90%; 
           display: -webkit-box;
-          -webkit-line-clamp: 4;
+          -webkit-line-clamp: 3;
+          line-clamp: 3;
           -webkit-box-orient: vertical;
           overflow: hidden;
         }
