@@ -5,61 +5,96 @@ import * as styles from "./PhoneHome.module.css"
 
 /**
  * The phone's home screen for a Phone Demo set to show a mobile app
- * (DeviceDemo.js). The demo's app sits among a few generic apps; only it
- * opens. The other icons are drawn here and are decoration: tapping one
- * gives a small shake and a message.
+ * (DeviceDemo.js). Laid out like a phone's home screen: a weather and a
+ * calendar widget, four rows of apps, the search pill and the dock. The
+ * demo's app takes the last spot of the last row; only it opens. The other
+ * icons are drawn here and are decoration: tapping one gives a small shake
+ * and a message.
  *
  * Laid out at the phone's screen size, 402 x 874, like the demo itself.
  */
 
-// Generic glyphs, drawn on a 24 x 24 grid in white.
-const GLYPHS = {
-  photos: '<path d="M3 18l5-6 4 4 3-3 6 5"/><circle cx="16" cy="8" r="2"/>',
-  camera: '<rect x="3" y="7" width="18" height="13" rx="3"/><circle cx="12" cy="13.5" r="3.5"/><path d="M8.5 7l1.5-2.5h4L15.5 7"/>',
-  weather: '<circle cx="9" cy="8.5" r="3.2"/><path d="M9 2.5v1M3 8.5h1M4.8 4.3l.7.7M13.2 4.3l-.7.7"/><path d="M8 19.5h9a3.5 3.5 0 0 0 .3-7 5 5 0 0 0-9.6 1.4A2.8 2.8 0 0 0 8 19.5z" fill="#fff" stroke="none"/>',
-  notes: '<rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8.5 8h7M8.5 12h7M8.5 16h4.5"/>',
-  maps: '<path d="M12 21s-6-5.6-6-10.5a6 6 0 0 1 12 0C18 15.4 12 21 12 21z"/><circle cx="12" cy="10.5" r="2.2"/>',
-  clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/>',
-  music: '<path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>',
-  files: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
-  calculator: '<rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8 7.5h8M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01"/>',
-  settings: '<circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/>',
-  phone: '<path d="M5 4h3l2 5-2.5 1.5a11 11 0 0 0 6 6L15 14l5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>',
-  messages: '<path d="M4 11.5C4 7.4 7.6 4.5 12 4.5s8 2.9 8 7-3.6 7-8 7c-1 0-2-.1-2.9-.4L5 20l1.2-3.3C4.8 15.4 4 13.5 4 11.5z" fill="#fff" stroke="none"/>',
-  mail: '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3.5 7l8.5 6 8.5-6"/>',
-  browser: '<circle cx="12" cy="12" r="8.5"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
+// Icon art, drawn on a 60 x 60 grid. Generic drawings, not any maker's icons.
+const ART = {
+  mail: '<rect x="11" y="17" width="38" height="26" rx="3" fill="#fff"/><path d="M12 19l18 13 18-13" fill="none" stroke="#2f8cf3" stroke-width="2.4" stroke-linejoin="round"/>',
+  photos: [0, 45, 90, 135, 180, 225, 270, 315]
+    .map((a, i) => `<ellipse cx="30" cy="19" rx="6.5" ry="11" fill="${["#f6c445", "#f59a3a", "#ec5a4f", "#d24f9a", "#8b6ad9", "#4d8ee8", "#4cc0d8", "#7ccf5a"][i]}" opacity=".82" transform="rotate(${a} 30 30)"/>`)
+    .join(""),
+  camera: '<rect x="10" y="20" width="40" height="26" rx="6" fill="#1d1d1f"/><path d="M22 20l3-5h10l3 5z" fill="#1d1d1f"/><circle cx="30" cy="33" r="8.5" fill="none" stroke="#8e8e93" stroke-width="2.6"/><circle cx="43" cy="25" r="1.6" fill="#f5c542"/>',
+  weather: '<circle cx="36" cy="22" r="8" fill="#f8d64e"/><path d="M17 42h22a7.5 7.5 0 0 0 .6-15 10 10 0 0 0-19.2 3A6 6 0 0 0 17 42z" fill="#fff"/>',
+  notes: '<rect width="60" height="15" fill="#f6c843"/><path d="M0 26h60M0 37h60M0 48h60" stroke="#d9d9de" stroke-width="1.3"/><path d="M6 19h48" stroke="#c9c9cf" stroke-width="1" stroke-dasharray="1.5 2.5"/>',
+  reminders: ['#3b82f6', '#ef4444', '#f59e0b']
+    .map((c, i) => `<circle cx="14" cy="${16 + i * 14}" r="4.2" fill="none" stroke="${c}" stroke-width="2"/><circle cx="14" cy="${16 + i * 14}" r="2" fill="${c}"/><path d="M23 ${16 + i * 14}h27" stroke="#d4d4d8" stroke-width="1.4"/>`)
+    .join(""),
+  sketch: '<rect x="27" y="10" width="24" height="22" rx="3" fill="#2ec5e8"/><circle cx="23" cy="36" r="12" fill="#f8794a"/><path d="M11 38c4-14 9-14 9-4s4 8 8-2 7-8 7 0 5 2 11-6" fill="none" stroke="#163b6b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>',
+  books: '<path d="M10 17c7-2 14-1 19 3v24c-5-4-12-5-19-3zM50 17c-7-2-14-1-19 3v24c5-4 12-5 19-3z" fill="#fff"/>',
+  store: '<g stroke="#fff" stroke-width="3.6" stroke-linecap="round"><path d="M25 14l12 21M35 14L21 39M15 33h30M40 39l3 6M20 45l-3-3"/></g>',
+  podcasts: '<circle cx="30" cy="26" r="15" fill="none" stroke="#fff" stroke-width="3"/><circle cx="30" cy="26" r="8.5" fill="none" stroke="#fff" stroke-width="3"/><circle cx="30" cy="26" r="4" fill="#fff"/><rect x="26.5" y="31" width="7" height="17" rx="3.5" fill="#fff"/>',
+  fitness: '<circle cx="30" cy="30" r="19" fill="none" stroke="#fa3a5c" stroke-width="6"/><circle cx="30" cy="30" r="12" fill="none" stroke="#a6f53b" stroke-width="6"/><circle cx="30" cy="30" r="5.5" fill="none" stroke="#34e3d8" stroke-width="5"/>',
+  news: '<path d="M14 15h10l22 27v3H36L14 18z" fill="#f43f5e"/><path d="M14 22l14 17v6H14zM46 15v23L32 21v-6z" fill="#f43f5e" opacity=".85"/>',
+  settings: '<circle cx="30" cy="30" r="17" fill="#3a3a3c"/>' +
+    Array.from({ length: 12 }, (_, i) => `<rect x="28.3" y="9.5" width="3.4" height="6" fill="#3a3a3c" transform="rotate(${i * 30} 30 30)"/>`).join("") +
+    '<circle cx="30" cy="30" r="11" fill="#c7c7cc"/><circle cx="30" cy="30" r="4" fill="#3a3a3c"/><path d="M30 30v-11M30 30l9.5 5.5M30 30l-9.5 5.5" stroke="#3a3a3c" stroke-width="2.4"/>',
+  phone: '<path d="M19 14h6l3 9-4 3a20 20 0 0 0 10 10l3-4 9 3v6a3 3 0 0 1-3 3C29 44 16 31 16 17a3 3 0 0 1 3-3z" fill="#fff"/>',
+  browser: '<circle cx="30" cy="30" r="21" fill="#2a8cf0"/><circle cx="30" cy="30" r="18" fill="none" stroke="#fff" stroke-width=".9" stroke-dasharray="1 2.2"/><path d="M41 19L33 33 27 27z" fill="#f04438"/><path d="M19 41l8-14 6 6z" fill="#fff"/>',
+  messages: '<path d="M30 14c-11 0-19 6.6-19 15 0 4.6 2.5 8.7 6.4 11.4L15 47l8.3-3.6c2.1.6 4.4.9 6.7.9 11 0 19-6.6 19-15S41 14 30 14z" fill="#fff"/>',
+  music: '<path d="M24 41V19l17-4v21" fill="none" stroke="#fff" stroke-width="3.6" stroke-linejoin="round"/><ellipse cx="20" cy="41" rx="5" ry="4.3" fill="#fff"/><ellipse cx="37" cy="37" rx="5" ry="4.3" fill="#fff"/>',
 }
-const BACKGROUNDS = {
-  photos: "linear-gradient(135deg,#f6b26b,#e06c9f 55%,#7b6fe0)",
-  camera: "linear-gradient(#8e8e93,#5b5b60)",
-  weather: "linear-gradient(#4aa3f0,#2364c6)",
-  notes: "linear-gradient(#f7c948,#e9a21f)",
-  maps: "linear-gradient(#5fd38d,#2a9d63)",
-  clock: "#1c1c1e",
-  music: "linear-gradient(#ff6b81,#e0284f)",
-  files: "linear-gradient(#4f9df7,#1f6fe0)",
-  calculator: "linear-gradient(#ff9f43,#f07b14)",
-  settings: "linear-gradient(#a2a2a8,#6c6c72)",
-  phone: "linear-gradient(#5fe07c,#29b84a)",
-  messages: "linear-gradient(#6ae58b,#2fc457)",
-  mail: "linear-gradient(#5ab0ff,#1a7cf0)",
-  browser: "linear-gradient(#5ac8fa,#1e7ce0)",
+const BG = {
+  mail: "linear-gradient(#5bb5ff,#1d73ee)",
+  photos: "#fff",
+  camera: "linear-gradient(#d8d8dc,#9c9ca1)",
+  weather: "linear-gradient(#3d8fe6,#1f5dc0)",
+  notes: "#fff",
+  reminders: "#fff",
+  sketch: "#fff",
+  books: "linear-gradient(#ffa23a,#f2701c)",
+  store: "linear-gradient(#22b8f8,#1a6ff0)",
+  podcasts: "linear-gradient(#c26cf2,#8a37d6)",
+  fitness: "#111",
+  news: "#fff",
+  settings: "linear-gradient(#e3e3e6,#9e9ea3)",
+  phone: "linear-gradient(#64e27a,#22b545)",
+  browser: "#fff",
+  messages: "linear-gradient(#64e27a,#22b545)",
+  music: "linear-gradient(#ff5d73,#ee2a45)",
 }
-// The demo's app takes the first spot of the second row.
-const GRID = ["calendar", "photos", "camera", "weather", "APP", "notes", "maps", "clock", "music", "files", "calculator", "settings"]
-const DOCK = ["phone", "messages", "mail", "browser"]
-const label = (k) => k[0].toUpperCase() + k.slice(1)
+const NAMES = { store: "App Store", sketch: "Freeform" }
+// Four rows of four; the demo's app ("APP") takes the open spot at the end.
+const GRID = [
+  "calendar", "mail", "photos", "camera",
+  "weather", "notes", "reminders", "sketch",
+  "books", "store", "podcasts", "folder",
+  "fitness", "news", "settings", "APP",
+]
+const DOCK = ["phone", "browser", "messages", "music"]
+const FOLDER = ["#3d8fe6", "#22b8f8", "#ff5d73", "#4cc0d8", "#f8b13a", "#64e27a", "#fff", "#e3e3e6", "#1d1d1f"]
+const label = (k) => NAMES[k] || k[0].toUpperCase() + k.slice(1)
+
+/** Today's month as weeks of day numbers, blanks before the 1st. */
+function monthOf(d) {
+  const first = new Date(d.getFullYear(), d.getMonth(), 1).getDay()
+  const days = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate()
+  const cells = [...Array(first).fill(0), ...Array.from({ length: days }, (_, i) => i + 1)]
+  while (cells.length % 7) cells.push(0)
+  return cells
+}
 
 const PhoneHome = React.forwardRef(function PhoneHome({ appName, appIcon, appColor, hint, hidden, onOpen }, iconRef) {
   const [toast, setToast] = React.useState("")
   const [today, setToday] = React.useState(null)
   const timer = React.useRef(0)
 
-  // The calendar shows today's date; set after mounting so the server and
+  // The calendars show today's date; set after mounting so the server and
   // browser render the same thing.
   React.useEffect(() => {
     const d = new Date()
-    setToday({ day: d.toLocaleDateString("en", { weekday: "short" }).toUpperCase(), date: d.getDate() })
+    setToday({
+      day: d.toLocaleDateString("en", { weekday: "short" }).toUpperCase(),
+      date: d.getDate(),
+      month: d.toLocaleDateString("en", { month: "long" }).toUpperCase(),
+      cells: monthOf(d),
+    })
   }, [])
   React.useEffect(() => () => clearTimeout(timer.current), [])
 
@@ -71,6 +106,29 @@ const PhoneHome = React.forwardRef(function PhoneHome({ appName, appIcon, appCol
     setToast(`Only ${appName} opens in this demo`)
     clearTimeout(timer.current)
     timer.current = setTimeout(() => setToast(""), 1600)
+  }
+
+  const icon = (k) => {
+    if (k === "calendar") {
+      return (
+        <span className={`${styles.icon} ${styles.cal}`}>
+          <b>{today?.day}</b>
+          <span>{today?.date}</span>
+        </span>
+      )
+    }
+    if (k === "folder") {
+      return (
+        <span className={`${styles.icon} ${styles.folder}`}>
+          {FOLDER.map((c, i) => <i key={i} style={{ background: c }} />)}
+        </span>
+      )
+    }
+    return (
+      <span className={styles.icon} style={{ background: BG[k] }}>
+        <svg viewBox="0 0 60 60" dangerouslySetInnerHTML={{ __html: ART[k] }} />
+      </span>
+    )
   }
 
   const app = (k, inDock) => {
@@ -88,17 +146,8 @@ const PhoneHome = React.forwardRef(function PhoneHome({ appName, appIcon, appCol
     }
     return (
       <button key={k} type="button" className={styles.app} onClick={decoy} aria-hidden="true" tabIndex={-1}>
-        {k === "calendar" ? (
-          <span className={`${styles.icon} ${styles.cal}`}>
-            <b>{today?.day}</b>
-            <span>{today?.date}</span>
-          </span>
-        ) : (
-          <span className={styles.icon} style={{ background: BACKGROUNDS[k] }}>
-            <svg viewBox="0 0 24 24" dangerouslySetInnerHTML={{ __html: GLYPHS[k] }} />
-          </span>
-        )}
-        {!inDock && <span className={styles.label}>{label(k)}</span>}
+        {icon(k)}
+        {!inDock && <span className={styles.label}>{k === "folder" ? "Productivity" : label(k)}</span>}
       </button>
     )
   }
@@ -106,7 +155,33 @@ const PhoneHome = React.forwardRef(function PhoneHome({ appName, appIcon, appCol
   return (
     <div className={styles.home}>
       <div className={styles.wall} />
-      <div className={styles.grid}>{GRID.map((k) => app(k))}</div>
+      <div className={styles.grid}>
+        <button type="button" className={styles.widgetCell} onClick={decoy} aria-hidden="true" tabIndex={-1}>
+          <span className={`${styles.widget} ${styles.weatherW}`}>
+            <span className={styles.place}>San Francisco</span>
+            <span className={styles.temp}>18°</span>
+            <span className={styles.sky}>
+              <svg viewBox="0 0 24 24"><circle cx="15" cy="8" r="3.4" fill="#f8d64e" /><path d="M6 17h9a3.2 3.2 0 0 0 .3-6.4 4.3 4.3 0 0 0-8.3 1.3A2.6 2.6 0 0 0 6 17z" fill="#fff" /></svg>
+              Partly Cloudy
+              <br />H:21° L:12°
+            </span>
+          </span>
+          <span className={styles.label}>Weather</span>
+        </button>
+        <button type="button" className={styles.widgetCell} onClick={decoy} aria-hidden="true" tabIndex={-1}>
+          <span className={`${styles.widget} ${styles.calW}`}>
+            <b>{today?.month}</b>
+            <span className={styles.month}>
+              {["S", "M", "T", "W", "T", "F", "S"].map((d, i) => <i key={`h${i}`} data-weekend={i === 0 || i === 6}>{d}</i>)}
+              {today?.cells.map((n, i) => (
+                <i key={i} data-weekend={i % 7 === 0 || i % 7 === 6} data-today={n === today.date}>{n || ""}</i>
+              ))}
+            </span>
+          </span>
+          <span className={styles.label}>Calendar</span>
+        </button>
+        {GRID.map((k) => app(k))}
+      </div>
       <div className={styles.search} aria-hidden="true">
         <svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" /><path d="M20 20l-4.8-4.8" /></svg>
         Search

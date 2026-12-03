@@ -131,16 +131,18 @@
   z-index: 1;
 }
 
+/* Thin grey dashed leader lines with a small dot at each end. */
 .lines path {
   fill: none;
-  stroke: var(--accent);
-  stroke-width: 1.5;
+  stroke: #8c8a8a;
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
 }
 
 .lines circle {
-  fill: var(--accent);
+  fill: #6f6c6c;
   stroke: #fff;
-  stroke-width: 2;
+  stroke-width: 1;
 }
 
 .lines path,

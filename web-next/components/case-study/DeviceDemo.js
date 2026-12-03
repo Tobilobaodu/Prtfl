@@ -297,10 +297,14 @@ const DeviceDemo = ({
           const sx = side === "left" ? x + NOTE_W : x
           const sy = top + h / 2
           const bend = side === "left" ? sx + 14 : sx - 14
-          const [path, dot] = linePair(linesRef.current, i)
-          path?.setAttribute("d", `M${sx} ${sy}H${bend}L${ax} ${ay}`)
+          // Dashed and square-cornered: out from the note, up or down to the
+          // part's height, then across to it, with a dot at each end.
+          const [path, dot, end] = linePair(linesRef.current, i)
+          path?.setAttribute("d", `M${sx} ${sy}H${bend}V${ay}H${ax}`)
           dot?.setAttribute("cx", ax)
           dot?.setAttribute("cy", ay)
+          end?.setAttribute("cx", sx)
+          end?.setAttribute("cy", sy)
         })
       }
 
@@ -339,7 +343,7 @@ const DeviceDemo = ({
         {hasNotes && (
           <svg className={styles.lines} ref={linesRef} aria-hidden="true">
             {list.map((n, i) => (
-              <g key={i}><path /><circle r="4" /></g>
+              <g key={i}><path /><circle r="2.5" /><circle r="2.5" /></g>
             ))}
           </svg>
         )}
@@ -493,7 +497,7 @@ function locate(doc, win, name, top) {
 
 function linePair(svg, i) {
   const g = svg?.children[i]
-  return g ? [g.children[0], g.children[1]] : []
+  return g ? [...g.children] : []
 }
 
 const clamp = (v, lo, hi) => Math.min(Math.max(v, lo), hi)
