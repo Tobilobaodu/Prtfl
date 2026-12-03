@@ -126,19 +126,21 @@ export default defineType({
       name: 'featured',
       title: 'Featured on Portfolio',
       type: 'boolean',
-      description: 'Show on main portfolio page'
+      description: 'Show on the Work page. Set where it sits in Project order.'
     }),
+    // Replaced by the Homepage list in Project order. Kept, hidden, because
+    // the site falls back to it while that list has never been set.
     defineField({
       name: 'showOnHomepage',
       title: 'Show on Homepage',
       type: 'boolean',
-      description: 'Display this project on the homepage (max 6 projects)'
+      hidden: true
     }),
     defineField({
       name: 'showOnSandbox',
       title: 'Show on Sandbox',
       type: 'boolean',
-      description: 'Display this project on the sandbox page (max 10 projects)'
+      description: 'Show on the Sandbox page. Set where it sits in Project order.'
     })
   ],
   preview: {

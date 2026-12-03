@@ -4,11 +4,26 @@ import {DocumentsIcon} from '@sanity/icons/Documents'
 import {DocumentIcon} from '@sanity/icons/Document'
 import {ImageIcon} from '@sanity/icons/Image'
 import {CalendarIcon} from '@sanity/icons/Calendar'
+import {SortIcon} from '@sanity/icons/Sort'
+import {PROJECT_ORDER_ID} from './schemaTypes/projectOrder'
 
 export const structure = (S: StructureBuilder) =>
   S.list()
     .title('Content')
     .items([
+      // One document: the order of projects on the homepage, Work and Sandbox.
+      S.listItem()
+        .title('Project order')
+        .icon(SortIcon)
+        .child(
+          S.document()
+            .schemaType('projectOrder')
+            .documentId(PROJECT_ORDER_ID)
+            .title('Project order')
+        ),
+
+      S.divider(),
+
       // Main Content Types
       S.listItem()
         .title('Projects')

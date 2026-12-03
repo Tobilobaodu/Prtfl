@@ -522,8 +522,8 @@
     const y = 761 + i * 95
     return `<img class="a" src="${IMG}${img}" style="left:19px;top:${y}px;width:65px;height:65px;border-radius:50%;object-fit:cover" alt="${n}">
       <p class="a b f12" style="left:110px;top:${y + 2}px">${n}</p>
-      <p class="a b" style="left:110px;top:${y + 19}px;font-size:8px;color:#3d315b">${role}</p>
-      <p class="a r f11" style="left:110px;top:${y + 31}px;width:297px;line-height:16px">${txt}</p>
+      <p class="a b" style="left:110px;top:${y + 19}px;font-size:12px;color:#3d315b">${role}</p>
+      <p class="a r f11" style="left:110px;top:${y + 31}px;width:297px;line-height:18px">${txt}</p>
       <img class="a" src="${SVG}ratings-${stars}.svg" width="81" height="12" style="left:326px;top:${y + 2}px" alt="">`
   }).join("")
   $("#book-session").addEventListener("click", (e) => {
@@ -533,7 +533,7 @@
   })
 
   /* ---------- Timetable ---------- */
-  $("#cal-head").innerHTML = "SMTWTFS".split("").map((l) => `<span style="height:24px;font-size:10px;font-weight:700;color:rgba(0,0,0,.4);cursor:default">${l}</span>`).join("")
+  $("#cal-head").innerHTML = "SMTWTFS".split("").map((l) => `<span style="height:24px;font-size:12px;font-weight:700;color:rgba(0,0,0,.4);cursor:default">${l}</span>`).join("")
   const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
   $("#cal").innerHTML = Array.from({ length: 21 }, (_, i) => {
     const d = 10 + i
@@ -640,7 +640,7 @@
        <button class="bub" style="left:57px;top:811px;width:188px;height:41px" data-toast="Downloads are off in this demo">
          <img class="a" src="${SVG}asset-1-1-88.svg" width="18" height="32" style="left:11px;top:7px" alt="PDF">
          <span class="a r f11 lh15" style="left:37px;top:6px">Restaurant_menu.pdf</span>
-         <span class="a r" style="left:37px;top:22px;font-size:7px">File Size: 34mb</span></button>
+         <span class="a r" style="left:37px;top:22px;font-size:12px">File Size: 34mb</span></button>
        <span class="stamp" style="left:252px;top:817px">07:47 AM</span>`,
     ],
     friend: (o) => [

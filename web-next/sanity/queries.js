@@ -2,16 +2,17 @@
  * GROQ ports of the seven Gatsby page queries.
  *
  * ORDERING — READ THIS.
- * The Gatsby queries carried no `sort`, so their order came from whatever
- * sequence gatsby-source-sanity happened to create nodes in. That order matches
- * none of _createdAt, _updatedAt or _id, which means it was never derived from
- * the content and could change on any rebuild without an edit.
+ * The homepage, Portfolio (Work) and Sandbox follow the "Project order"
+ * document in the Studio (schemaTypes/projectOrder.ts). Each page has its own
+ * list, so a project can sit at a different position on each:
+ *   - Homepage: the list is the page, membership and order, up to 10.
+ *   - Work / Sandbox: the list is the first 10; every other project with the
+ *     page's switch on follows, newest year first.
+ * Until a list has been set, its page falls back to the old rule: the switch,
+ * sorted by year, newest first.
  *
- * These queries therefore sort explicitly by `year desc`, newest work first.
- * That is deterministic and conventional for a portfolio, but it IS a visible
- * change from the current (accidental) order. If you want manual control, add
- * an `orderRank` number field to the project schema and sort on it instead —
- * that is the only way to get a stable order you actually choose.
+ * Anything else sorts explicitly by `year desc`. The Gatsby queries carried
+ * no sort at all, so their order was accidental.
  */
 
 // Shared image projection.
@@ -56,22 +57,43 @@ const PROJECT_CARD = `{
   hoverImage ${IMAGE}
 }`
 
-/** Homepage — was allSanityProject(filter: {showOnHomepage: {eq: true}}, limit: 10) */
+// The single Project order document (schemaTypes/projectOrder.ts).
+const ORDER = `*[_id == "projectOrder"][0]`
+
+/**
+ * A page's projects: the ones in `list` (Project order), in that order, then
+ * every other project with `field` on, newest year first. A listed project
+ * whose switch was turned off since is skipped, and so is a dangling reference.
+ */
+// The rest is bracketed so its `order()` sorts only the rest: unbracketed, the
+// pipe would take the whole sum and undo the list's order. The trailing `[]`
+// lets a projection follow; on a bracketed array without it GROQ gives null.
+const ranked = (field, list) => `(
+  coalesce((${ORDER}.${list}[]->)[_type == "project" && ${field} == true][0...10], [])
+  + (*[_type == "project" && ${field} == true
+      && !(_id in coalesce(${ORDER}.${list}[]._ref, []))] | order(year desc))
+)[]`
+
+/**
+ * Homepage: the Homepage list in Project order, up to 10. While that list has
+ * never been set it falls back to the old showOnHomepage switch, by year.
+ */
 export const HOME_PROJECTS = `
-  *[_type == "project" && showOnHomepage == true]
-    | order(year desc)[0...10] ${PROJECT_CARD}
+  coalesce(
+    (${ORDER}.homepage[]->)[_type == "project"],
+    *[_type == "project" && showOnHomepage == true] | order(year desc)
+  )[0...10] ${PROJECT_CARD}
 `
 
 /**
- * Portfolio — featured projects.
+ * Portfolio (the Work page): featured projects, in Project order.
  *
  * The Gatsby query asked for `heroImage.asset.gatsbyImageData`, which does not
  * exist outside Gatsby's image pipeline. It is replaced by the raw CDN url,
  * which next/image turns into a Sanity transform via utils/sanityImageLoader.
  */
 export const PORTFOLIO_PROJECTS = `
-  *[_type == "project" && featured == true]
-    | order(year desc){
+  ${ranked('featured', 'work')}{
       "id": _id,
       title,
       client,
@@ -101,10 +123,9 @@ export const CS_COMPONENT_SAMPLES = `{
   }
 }`
 
-/** Sandbox */
+/** Sandbox: in Project order. */
 export const SANDBOX_PROJECTS = `
-  *[_type == "project" && showOnSandbox == true]
-    | order(year desc) ${PROJECT_CARD}
+  ${ranked('showOnSandbox', 'sandbox')} ${PROJECT_CARD}
 `
 
 /**

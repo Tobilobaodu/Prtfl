@@ -16,5 +16,16 @@ export default defineConfig({
 
   schema: {
     types: schemaTypes,
+    // Project order is a single document, opened from the sidebar
+    // (structure.ts): keep it out of "Create new".
+    templates: (templates) => templates.filter(({schemaType}) => schemaType !== 'projectOrder'),
+  },
+
+  document: {
+    // ...and stop it being duplicated or deleted from its own menu.
+    actions: (actions, {schemaType}) =>
+      schemaType === 'projectOrder'
+        ? actions.filter(({action}) => action !== 'duplicate' && action !== 'delete' && action !== 'unpublish')
+        : actions,
   },
 })

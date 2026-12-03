@@ -32,6 +32,7 @@ import objectivesList from './objectivesList'
 import photography from './photography'
 import pullQuote from './pullQuote'
 import project from './project'
+import projectOrder from './projectOrder'
 import sectionDivider from './sectionDivider'
 import sectionTitleBlock from './sectionTitleBlock'
 import sliderComponent from './sliderComponent'
@@ -77,6 +78,7 @@ export const schemaTypes = [
   hideable(objectivesList),
   photography,
   project,
+  projectOrder,
   hideable(pullQuote),
   hideable(sectionDivider),
   hideable(sectionTitleBlock),

@@ -40,9 +40,13 @@ img { display: block; user-select: none; -webkit-user-drag: none; }
 .w { color: #fff; }
 .u { text-decoration: underline; text-underline-offset: 2px; }
 .half { color: rgba(17, 17, 17, .5); }
-.f9 { font-size: 9px; } .f10 { font-size: 10px; } .f11 { font-size: 11px; } .f12 { font-size: 12px; }
+/* Small text is set larger than the Figma values (9-12px) so it reads in the
+   phone frame: 9 and 10px -> 12px, 11px -> 13px, 12px -> 14px, with line height
+   at least 1.35 times the size. 15px and up are the Figma values. */
+.f9 { font-size: 12px; } .f10 { font-size: 12px; } .f11 { font-size: 13px; } .f12 { font-size: 14px; }
+.f9, .f10, .f11, .f12 { line-height: 1.35; }
 .f15 { font-size: 15px; } .f25 { font-size: 25px; } .f30 { font-size: 30px; }
-.lh15 { line-height: 15px; } .lh18 { line-height: 18px; } .lh20 { line-height: 20px; }
+.lh15 { line-height: max(15px, 1.35em); } .lh18 { line-height: max(18px, 1.35em); } .lh20 { line-height: max(20px, 1.35em); }
 .bebas { font-family: "Bebas Neue", Impact, sans-serif; font-weight: 400; }
 .tap { cursor: pointer; }
 .press:active { opacity: .6; }
@@ -51,12 +55,12 @@ img { display: block; user-select: none; -webkit-user-drag: none; }
 .btn { position: absolute; height: 49px; width: 350px; background: var(--p); color: #fff; border-radius: 5px; font-size: 15px; font-weight: 500; text-align: center; }
 .btn:active { filter: brightness(1.25); }
 .btn.sq { border-radius: 2px; }
-.btn.sm { height: 34px; width: 114px; font-size: 12px; border-radius: 2px; }
+.btn.sm { height: 34px; width: 114px; font-size: 14px; border-radius: 2px; }
 .btn.line { background: #fff; color: var(--acc); border: 1px solid var(--acc); }
 .btn.acc { background: var(--acc); }
 
 /* Sign-in: text box, PIN boxes, keypad */
-.field { position: absolute; left: 37px; width: 350px; height: 41px; border: 1px solid rgba(17, 17, 17, .2); border-radius: 2px; padding: 0 11px; font-size: 12px; background: #fff; }
+.field { position: absolute; left: 37px; width: 350px; height: 41px; border: 1px solid rgba(17, 17, 17, .2); border-radius: 2px; padding: 0 11px; font-size: 14px; background: #fff; }
 .field::placeholder { color: rgba(79, 79, 79, .3); opacity: .8; }
 .pins { position: absolute; left: 0; right: 0; display: flex; justify-content: center; gap: 10px; }
 .pins i { width: 35px; height: 50px; border: 1px solid rgba(17, 17, 17, .2); border-radius: 2px; display: grid; place-items: center; font: normal 700 15px/1 Ruda, sans-serif; color: rgba(17, 17, 17, .2); }
@@ -75,22 +79,22 @@ button > .ava { left: 0; top: 0; }
 
 /* Table rows (Table Item, Table Item With Action, Table Grade) */
 .rows { position: absolute; left: 0; width: 428px; }
-.row { position: relative; height: 45px; font-size: 11px; display: flex; align-items: center; }
+.row { position: relative; height: 45px; font-size: 13px; line-height: 1.35; display: flex; align-items: center; }
 .row:active { background: rgba(130, 88, 159, .06); }
 .row .x19 { position: absolute; left: 19px; }
 .row .time { position: absolute; left: 19px; display: flex; align-items: center; gap: 3px; font-weight: 700; }
 .row .course { position: absolute; left: 162px; }
-.row .due { position: absolute; left: 270px; font-size: 10px; font-weight: 700; }
-.row .act { position: absolute; left: 374px; font-size: 10px; font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
+.row .due { position: absolute; left: 270px; font-size: 12px; font-weight: 700; }
+.row .act { position: absolute; left: 374px; font-size: 12px; font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
 .row .grade { position: absolute; left: 339px; font-weight: 700; }
 
 .hr { position: absolute; left: 0; width: 428px; height: 1px; background: rgba(17, 17, 17, .04); }
-.more { position: absolute; display: flex; align-items: center; gap: 3px; font-size: 10px; font-weight: 500; }
+.more { position: absolute; display: flex; align-items: center; gap: 3px; font-size: 12px; line-height: 1.35; font-weight: 500; }
 .more img { transition: transform .2s; }
 
 /* Day picker */
 .days { position: absolute; left: 19px; display: flex; gap: 18.07px; }
-.day { width: 45.2px; text-align: center; font-size: 11px; font-weight: 700; }
+.day { width: 45.2px; text-align: center; font-size: 13px; font-weight: 700; line-height: 1.35; }
 .day b { display: grid; place-items: center; width: 45.2px; height: 45.2px; border-radius: 50%; background: rgba(61, 49, 91, .5); color: #fff; margin-bottom: -2px; }
 .day.on b { background: var(--p); }
 .day span { display: block; line-height: 23.5px; }
@@ -100,7 +104,7 @@ button > .ava { left: 0; top: 0; }
 .rail::-webkit-scrollbar { display: none; }
 .book { flex: 0 0 142px; scroll-snap-align: start; cursor: pointer; }
 .book .cover { width: 140px; height: 210.51px; border-radius: 5px; object-fit: cover; box-shadow: 1px 1px 2px rgba(0, 0, 0, .25); }
-.book .bt { position: relative; height: 22px; margin-top: 11.5px; padding-top: 4px; font-size: 10px; padding-right: 41px; }
+.book .bt { position: relative; height: 22px; margin-top: 11.5px; padding-top: 4px; font-size: 12px; line-height: 1.35; padding-right: 41px; }
 .book .bt img { position: absolute; right: 0; top: 0; }
 .tile { position: relative; flex: 0 0 150px; height: 180px; border-radius: 5px; overflow: hidden; scroll-snap-align: start; cursor: pointer; }
 .tile::after { content: ""; position: absolute; inset: 0; background: rgba(17, 17, 17, .1); border-radius: 5px; }
@@ -111,18 +115,18 @@ button > .ava { left: 0; top: 0; }
 /* Stats card (Academics, Grades) */
 .card { position: absolute; left: 20px; top: 137px; width: 389px; height: 180px; background: var(--p); border-radius: 5px; color: #fff; }
 .card .big { position: absolute; font-size: 55px; font-weight: 700; line-height: 69px; letter-spacing: -1px; }
-.card .pct { position: absolute; width: 48px; height: 24px; background: #fff; border-radius: 5px; color: var(--ink); font-size: 8px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 2px; }
+.card .pct { position: absolute; width: 48px; height: 24px; background: #fff; border-radius: 5px; color: var(--ink); font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 2px; }
 
 /* Tabs with underline (Library, Coach, Course page, Inbox) */
 .tabs { position: absolute; left: 0; width: 428px; }
-.tabs button { position: absolute; font-size: 12px; font-weight: 500; color: rgba(17, 17, 17, .3); }
+.tabs button { position: absolute; font-size: 14px; line-height: 1.35; font-weight: 500; color: rgba(17, 17, 17, .3); }
 .tabs button.on { color: var(--ink); }
 .tabs .blue { color: #0d23eb; }
 .tabs .line { position: absolute; height: 1px; background: var(--ink); transition: left .25s, width .25s; }
 
 /* Course page */
 .yhead { position: absolute; left: 0; top: 0; width: 428px; height: 121px; background: var(--y); }
-.cols { position: absolute; left: 19px; width: 388px; display: grid; grid-template-columns: 172px 1px 119px 1px 96px; align-items: center; font-size: 12px; font-weight: 500; }
+.cols { position: absolute; left: 19px; width: 388px; display: grid; grid-template-columns: 172px 1px 119px 1px 96px; align-items: center; font-size: 14px; font-weight: 500; line-height: 1.35; }
 .cols > i { height: 15px; background: rgba(17, 17, 17, .15); }
 .cols > *:nth-child(n+3) { text-align: center; }
 .sep { position: absolute; left: 19px; width: 387px; height: 1px; background: rgba(17, 17, 17, .07); }
@@ -140,11 +144,11 @@ button > .ava { left: 0; top: 0; }
 
 /* Chat */
 .msgs { position: absolute; left: 0; width: 428px; }
-.bub { position: absolute; background: #ececec; border-radius: 2px; font-size: 11px; line-height: 15px; }
+.bub { position: absolute; background: #ececec; border-radius: 2px; font-size: 13px; line-height: 18px; }
 .bub.me { background: rgba(236, 236, 236, .5); }
-.stamp { position: absolute; font-size: 6px; font-weight: 500; line-height: 15px; }
+.stamp { position: absolute; font-size: 12px; font-weight: 500; line-height: 16px; }
 .chatbar { position: absolute; left: 0; right: 0; bottom: 0; height: 60px; background: #fff; z-index: 30; }
-.chatbar input { position: absolute; left: 57px; top: 10px; width: 290px; height: 40px; font-size: 11px; }
+.chatbar input { position: absolute; left: 57px; top: 10px; width: 290px; height: 40px; font-size: 13px; }
 
 /* Inbox */
 .inbox .it { position: absolute; left: 0; width: 428px; height: 90px; cursor: pointer; }
@@ -152,9 +156,9 @@ button > .ava { left: 0; top: 0; }
 .inbox .it:active { background: rgba(130, 88, 159, .07); }
 .inbox .pic { position: absolute; left: 20px; top: 16px; width: 48px; height: 48px; border-radius: 50%; object-fit: cover; }
 .inbox .nm { position: absolute; top: 14px; font-size: 15px; font-weight: 700; line-height: 15px; }
-.inbox .pv { position: absolute; top: 36px; width: 250px; font-size: 11px; line-height: 15px; color: rgba(25, 42, 62, .5); }
-.inbox .dt { position: absolute; right: 20px; top: 16px; font: 400 10px/16px Poppins, sans-serif; color: #90a0b7; }
-.inbox .bd { position: absolute; right: 21px; top: 42px; min-width: 16px; height: 16px; padding: 0 3px; border-radius: 3px; background: #109cf1; color: #fff; font: 700 9px/16px Poppins, sans-serif; text-align: center; }
+.inbox .pv { position: absolute; top: 36px; width: 250px; font-size: 13px; line-height: 18px; color: rgba(25, 42, 62, .5); }
+.inbox .dt { position: absolute; right: 20px; top: 16px; font: 400 12px/16px Poppins, sans-serif; color: #90a0b7; }
+.inbox .bd { position: absolute; right: 21px; top: 42px; min-width: 16px; height: 16px; padding: 0 3px; border-radius: 3px; background: #109cf1; color: #fff; font: 700 12px/16px Poppins, sans-serif; text-align: center; }
 
 /* Timetable */
 .cal { position: absolute; left: 47px; display: grid; grid-template-columns: repeat(7, 48px); }
@@ -167,7 +171,7 @@ button > .ava { left: 0; top: 0; }
 .tt .slot { position: relative; height: 49.5px; }
 
 /* Toast used by small confirmations */
-#toast { position: absolute; left: 50%; bottom: 80px; transform: translate(-50%, 20px); background: var(--ink); color: #fff; font-size: 11px; font-weight: 500; padding: 9px 14px; border-radius: 4px; opacity: 0; transition: .25s; z-index: 90; pointer-events: none; white-space: nowrap; }
+#toast { position: absolute; left: 50%; bottom: 80px; transform: translate(-50%, 20px); background: var(--ink); color: #fff; font-size: 13px; font-weight: 500; padding: 9px 14px; border-radius: 4px; opacity: 0; transition: .25s; z-index: 90; pointer-events: none; white-space: nowrap; }
 #toast.on { opacity: 1; transform: translate(-50%, 0); }
 
 /* Screen change */
