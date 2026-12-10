@@ -101,7 +101,7 @@ export const TextBlock = ({ content, type, blockType }) => {
   return <div className={typeClass}>{renderRichText(content)}</div>
 }
 
-export const HeroSection = ({ headline, subtext, date, heroImage }) => {
+export const HeroSection = ({ headline, subtext, date, heroImage, imageShadow }) => {
   const imageUrl = heroImage?.asset?.url
   // Honour the crop set in Studio, e.g. trimming transparent padding off a
   // mockup export so the mockup itself fills the box.
@@ -119,7 +119,8 @@ export const HeroSection = ({ headline, subtext, date, heroImage }) => {
         )}
       </div>
       {imageUrl && (
-        <div className="hero-section-image">
+        // Sections saved before the toggle existed have no value: keep their shadow.
+        <div className={`hero-section-image${imageShadow === false ? ' no-shadow' : ''}`}>
           {/* Above the fold and usually the LCP element, so load it eagerly. */}
           <img
             src={sanityImageUrl(imageUrl, { width: 1280, rect })}
@@ -1122,6 +1123,11 @@ const CASE_STUDY_CSS = `
           box-shadow:
             0 0 24px rgba(0, 0, 0, 0.08),
             0 30px 60px -20px rgba(0, 0, 0, 0.3);
+        }
+
+        /* "Image Shadow" switched off in the Studio's Hero Section. */
+        .hero-section-image.no-shadow {
+          box-shadow: none;
         }
 
         .hero-section-image img {

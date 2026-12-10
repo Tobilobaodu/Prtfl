@@ -35,6 +35,13 @@ export default defineType({
       },
       validation: (Rule) => Rule.required(),
     }),
+    defineField({
+      name: 'imageShadow',
+      title: 'Image Shadow',
+      type: 'boolean',
+      description: 'Drop shadow around the hero image. Turn off for images that already have a shadow baked in, or transparent mockups.',
+      initialValue: true,
+    }),
   ],
   preview: {
     select: {
