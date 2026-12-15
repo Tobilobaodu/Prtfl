@@ -626,7 +626,7 @@
   const photo = (y, img, time) => `<img class="a" src="${IMG}${ME}" style="left:375px;top:${y}px;width:32px;height:32px;border-radius:50%;object-fit:cover" alt=""><img class="a" src="${IMG}${img}" style="left:219px;top:${y}px;width:152px;height:124px;object-fit:cover;border-radius:2px" alt="Photo"><span class="stamp" style="left:177px;top:${y + 7}px">${time}</span>`
   const unread = (y) => `<p class="a c b f11" style="top:${y}px">Unread Messages</p>`
   const CHATS = {
-    group: (o) => [
+    group: () => [
       bubble("them", 141, 110, txt(`Sed do eiusmod temporLorem ipsum dolor sit amet,consectetur adipiscing elit, sed do eiusmod tempor,  sed do eiusmod tempor.\n\n${C}`), "01:45 AM", "5109fe0d4e.jpg"),
       bubble("me", 261, 51, txt(C), "01:46 AM", ME),
       bubble("me", 316, 51, txt(C)),

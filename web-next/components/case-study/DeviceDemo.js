@@ -380,7 +380,7 @@ const DeviceDemo = ({
                           ref={frameRef}
                           src={started ? src : undefined}
                           title={caption || `${appName} app demo`}
-                          tabIndex={open ? 0 : -1}
+                          tabIndex={open ? undefined : -1}
                           onLoad={onFrameLoad}
                         />
                         <div className={styles.splash} ref={splashRef} style={{ background: appBg }}>
