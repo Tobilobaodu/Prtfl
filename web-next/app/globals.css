@@ -56,6 +56,7 @@
  *   - Lenis smooth scroll        (src/lib/lenis.js — never constructed)
  *   - the intro loader's content scale (PageLoader.module.css — it just fades)
  *   - the HoverReel follow lag   (HoverReel.js — full-viewport travel)
+ *   - the cross cursor's lag     (CrossCursor.js — it tracks the pointer 1:1)
  *
  * Kept under `reduce`:
  *   - the intro loader's sideways wipe reveal (a clip-path edge; nothing moves)
@@ -186,8 +187,12 @@ html {
   font-size: 16px;
   line-height: 1.5;
  overflow-y: auto;
-  scrollbar-gutter: stable;
+  /* No scrollbar, and no space kept for one: the page still scrolls by wheel,
+     trackpad, keyboard and Lenis. With nothing there, locking scroll (the
+     locked-project dialog) cannot shift the layout either. */
+  scrollbar-width: none;
 }
+html::-webkit-scrollbar { display: none; }
 
 body {
   -moz-osx-font-smoothing: grayscale;
@@ -390,6 +395,43 @@ button {
 .logo svg {
   height: 21px;
   width: auto;
+}
+
+/* ── Cross cursor (components/CrossCursor.js) ──
+   The logo's X follows the pointer. While it is out, the logo shows a dashed
+   outline in its place; html.x-out is set by CrossCursor. */
+.logo-x { transition: opacity 0.15s; }
+.logo-x-ghost { opacity: 0; transition: opacity 0.3s ease; }
+.x-out .logo .logo-x { opacity: 0; }
+.x-out .logo .logo-x-ghost { opacity: 1; }
+
+.cross-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  /* Above the nav (100), the menu and the contact panel. */
+  z-index: 9999;
+  width: 14px;
+  height: 14px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s;
+  will-change: transform;
+}
+.x-out .cross-cursor { opacity: 1; }
+.cross-cursor svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+/* Over links, buttons and the project lists, the X spins away (the lists have
+   HoverReel's card and pill instead). */
+.cross-cursor.is-hidden svg { transform: scale(0) rotate(90deg); }
+
+@media (pointer: coarse), (hover: none) {
+  .cross-cursor { display: none; }
 }
 
 .menu-icon {

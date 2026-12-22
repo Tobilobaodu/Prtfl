@@ -34,7 +34,7 @@ const LockedProjectModal = ({ isOpen, onClose, projectSlug, onPasswordCorrect, p
     // been scrollable behind this dialog — measured at 730px of leak, the same
     // with Lenis and without it.
     //
-    // scrollbar-gutter: stable is already on <html>, so removing the scrollbar
+    // The scrollbar is hidden on <html> (globals.css), so removing it
     // costs no layout shift.
     const rootStyle = document.documentElement.style
     const originalOverflow = document.body.style.overflow
