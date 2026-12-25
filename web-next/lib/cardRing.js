@@ -23,10 +23,12 @@ const RAD = Math.PI / 180
 const FOV = 30
 const TILT = { archive: 4, fluid: 6 } // degrees
 
-/* Real pixels, the same on every screen and on both sides of a card. Only a
-   window too short to fit the ring under the heading makes it smaller. The gap
-   is between cards in the archive ring. */
+/* Real pixels, the same on both sides of a card. The gap is between cards in the
+   archive ring. Windows wider than GROW.from enlarge the lot, evenly, up to
+   GROW.most times at GROW.to. A window too short to fit the ring under the
+   heading makes it smaller. */
 const CARD = { w: 200, h: 252, gap: 40 }
+const GROW = { from: 1440, to: 2560, most: 1.5 }
 
 /* Archive ring: scroll feel. */
 const PUSH = 0.18 // speed added per wheel pixel
@@ -330,7 +332,7 @@ export function createCardRing(el, ring, sites) {
     return { l, room: H / 2 - highest - textBottom() - (fluid ? 14 : 8) }
   }
   function layout() {
-    let h = CARD.h
+    let h = CARD.h * mix(1, GROW.most, clamp((W - GROW.from) / (GROW.to - GROW.from), 0, 1))
     while (h > 90 && measure(h).room < 0) h -= 2
     const { l, room } = measure(h)
     l.cy += Math.max(0, room) / 2 // centred in what is left
