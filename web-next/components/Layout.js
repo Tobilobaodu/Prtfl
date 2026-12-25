@@ -146,6 +146,7 @@ const Layout = ({ children, footer = false }) => {
             setContactOpen(false)
             setMenuOpen(!menuOpen)
           }}
+          data-cursor={menuOpen ? 'snap-close' : 'snap-plus'}
           aria-label={menuOpen ? 'Close menu' : 'Open menu'}
           aria-expanded={menuOpen}
           aria-controls="primary-menu"

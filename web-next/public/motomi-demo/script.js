@@ -2,6 +2,15 @@
 
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
 
+/* On the Collection of websites page this opens in a frame that is still hidden:
+   the opening animation waits until it shows (web-next/lib/ripple.js). */
+const waits = window.frameElement?.dataset.wait === ''
+const started = waits
+  ? new Promise((go) => window.addEventListener('collection:play', go, { once: true }))
+  : Promise.resolve()
+document.documentElement.classList.toggle('wait', waits)
+started.then(() => document.documentElement.classList.remove('wait'))
+
 /* ── Header: sticks to the top on a dark glass once the hero scrolls away ── */
 
 const header = document.querySelector('.site-header')
@@ -84,7 +93,7 @@ if ('IntersectionObserver' in window && !reduced.matches) {
     },
     { rootMargin: '0px 0px -12% 0px' }
   )
-  revealed.forEach((el) => io.observe(el))
+  started.then(() => revealed.forEach((el) => io.observe(el)))
 } else {
   revealed.forEach((el) => el.classList.add('is-in'))
 }

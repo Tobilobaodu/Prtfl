@@ -60,6 +60,7 @@ export default async function CaseStudyPage({ params }) {
   // project switched over after it was shared, goes to the demo instead of a
   // "Case Study Not Found" page. A 307, so switching back costs nothing.
   if (shellProject.demoUrl) redirect(shellProject.demoUrl)
+  if (shellProject.collection) redirect('/archive')
 
   const isLocked = shellProject.locked === true
 

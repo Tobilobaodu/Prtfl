@@ -5,7 +5,7 @@ import Link from "next/link"
 import Layout from "./Layout"
 import LockedProjectModal from "./LockedProjectModal"
 import SocialLinks from "./SocialLinks"
-import ProjectLink, { DemoIcon } from "./ProjectLink"
+import ProjectLink, { DemoIcon, ForwardIcon, ProjectMeta } from "./ProjectLink"
 import ScrollProgress from "./ScrollProgress"
 import { getStoredToken, fetchProtectedCaseStudy } from "../utils/caseStudyAccess"
 import { sanityImageProps, sanityImageUrl, sanityImageSrcSet, sanityCropRect } from "../utils/sanityImage"
@@ -410,7 +410,7 @@ export const SliderComponent = ({ slides }) => {
         />
       )}
       <div className="slider-controls-bar">
-        <button onClick={prev} disabled={isFirst} aria-label="Previous slide" className="slider-arrow-btn">
+        <button onClick={prev} disabled={isFirst} data-cursor="snap-prev" aria-label="Previous slide" className="slider-arrow-btn">
           <img src={isFirst ? LeftDisabled : LeftActive} alt="Previous slide" width="25" height="25" />
         </button>
         <div className="slider-dots" role="tablist">
@@ -425,7 +425,7 @@ export const SliderComponent = ({ slides }) => {
             />
           ))}
         </div>
-        <button onClick={next} disabled={isLast} aria-label="Next slide" className="slider-arrow-btn">
+        <button onClick={next} disabled={isLast} data-cursor="snap-next" aria-label="Next slide" className="slider-arrow-btn">
           <img src={isLast ? RightDisabled : RightActive} alt="Next slide" width="25" height="25" />
         </button>
       </div>
@@ -583,10 +583,9 @@ const CaseStudyFooter = ({ relatedProjects }) => {
               <div className="cs-footer-project-row">
                 <span className="cs-footer-project-name">{project.title}</span>
                 <div className="cs-footer-project-meta">
-                  <span className="cs-footer-project-client">{project.client}</span>
-                  <span className="dot" aria-hidden="true" />
-                  <span className="cs-footer-project-year">{project.year}</span>
+                  <ProjectMeta project={project} clientClass="cs-footer-project-client" yearClass="cs-footer-project-year" />
                   {project.demoUrl && <DemoIcon />}
+                  {project.collection && <ForwardIcon />}
                 </div>
               </div>
               <div className="cs-footer-divider" />

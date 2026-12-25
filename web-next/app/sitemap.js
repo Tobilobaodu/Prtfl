@@ -1,5 +1,5 @@
 import { publicClient } from '../sanity/client'
-import { SITEMAP_PROJECT_SLUGS } from '../sanity/queries'
+import { HAS_COLLECTION, SITEMAP_PROJECT_SLUGS } from '../sanity/queries'
 import { SITE_URL } from '../lib/site'
 
 /**
@@ -34,14 +34,19 @@ const STATIC_ROUTES = [
 ]
 
 export default async function sitemap() {
-  const projects = await publicClient.fetch(SITEMAP_PROJECT_SLUGS)
+  const [projects, collection] = await Promise.all([
+    publicClient.fetch(SITEMAP_PROJECT_SLUGS),
+    publicClient.fetch(HAS_COLLECTION),
+  ])
+  // /archive is not in the nav, and is a 404 until its project exists.
+  const routes = collection ? [...STATIC_ROUTES, '/archive'] : STATIC_ROUTES
 
   // One timestamp for the whole run. Calling new Date() per entry would emit
   // rows that differ by milliseconds, implying edits that never happened.
   const lastModified = new Date()
 
   return [
-    ...STATIC_ROUTES.map((route) => ({
+    ...routes.map((route) => ({
       url: `${SITE_URL}${route}`,
       lastModified,
       changeFrequency: 'monthly',

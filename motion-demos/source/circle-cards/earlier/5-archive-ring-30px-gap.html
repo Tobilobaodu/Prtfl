@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Circle card scroll</title>
+<meta name="claude:search" content="An interactive motion prototype: ten project cards arranged in a circle that turns as you scroll, drag or press the arrow keys, bending slightly with speed. Switch between the whole circle, a close-up arc, a 3D ring and a fluid ring, where every card sways, turns and springs on its own under an archive page heading, and the 3D ring again with those archive cards; a slider sets how far the rings tilt. Full-screen, off-white or near-black, with the current project named in the middle. A circular carousel or card wheel.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;700&display=swap">
+<style>
+/*FONTS*/
+:root{color-scheme:light dark;--bg:light-dark(#f9f9f8,#1d1c1c);--ink:light-dark(#1d1c1c,#f9f9f8);--soft:light-dark(#62605e,#b4b1ae);--or:#ee550e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Inter,system-ui,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--or);outline-offset:3px}
+#stage{position:fixed;inset:0;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+#stage.grab{cursor:grabbing}#stage.hit{cursor:pointer}
+canvas{display:block;width:100%;height:100%}
+#name{position:fixed;left:50%;top:var(--y,50%);translate:-50% -50%;width:var(--w,300px);max-width:88vw;text-align:center;pointer-events:none;transition:top .7s cubic-bezier(.2,.8,.2,1)}
+h1{margin:0;font-size:clamp(22px,var(--fs,3.4vw),44px);line-height:1.05;letter-spacing:-.03em;text-wrap:balance}
+#cat{margin:8px 0 0;font-size:14px;color:var(--soft)}
+.in{animation:in .4s cubic-bezier(.2,.8,.2,1)}
+@keyframes in{from{opacity:0;transform:translateY(10px)}}
+.step{display:flex;justify-content:center;align-items:center;gap:6px;margin-top:8px;font-size:14px;font-variant-numeric:tabular-nums}
+.step button{width:44px;height:44px;border-radius:50%;pointer-events:auto;font-size:20px}
+.step button:hover{background:var(--or);color:#fff}
+.bar{position:fixed;left:max(14px,2vw);right:max(14px,2vw);bottom:14px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;pointer-events:none}
+.seg{display:inline-flex;border:1px solid var(--ink);border-radius:99px;padding:3px;background:var(--bg);pointer-events:auto}
+.seg[hidden]{display:none}.seg button{min-height:44px;padding:0 16px;border-radius:99px;font-weight:500;font-size:15px;white-space:nowrap}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#tl{display:flex;align-items:center;gap:10px;min-height:50px;font-weight:500;font-size:15px;pointer-events:auto;font-variant-numeric:tabular-nums}#tl[hidden]{display:none}#tl input{width:140px;height:44px;margin:0;accent-color:var(--or)}#tv{width:2.2em}
+#msg{position:fixed;inset:0;display:grid;place-items:center;padding:24px;text-align:center;pointer-events:none}
+/* Fluid ring: the archive page from Sample.pdf (1440 x 800), which only has a light version. */
+body.arch{color-scheme:light;background:#f9f9f8}.arch::before{content:'';position:fixed;inset:0;background:var(--noise);opacity:.45;pointer-events:none}
+#arch{display:none;position:fixed;inset:0 0 auto;pointer-events:none;color:#1d1c1c;font-family:NHD,Inter,sans-serif}
+.arch #arch{display:block}.arch #name{display:none}
+#arch header{display:flex;justify-content:space-between;align-items:center;padding:clamp(20px,4vh,32px) 6.67% 0}
+#arch header svg{display:block}
+#head{text-align:center;padding:0 20px;margin-top:clamp(18px,7.4vh,60px)}
+.high #head{margin-top:clamp(10px,2.25vh,18px)} /* the archive ring needs the room */
+#head h2{margin:0;font-weight:500;font-size:clamp(36px,min(5.556vw,10vh),104px);line-height:.9;letter-spacing:0}
+#head p{margin:clamp(12px,2.6vh,22px) auto 0;font-size:16px;line-height:18px;max-width:392px}
+@media(max-width:600px){#head h2{font-size:clamp(36px,12vw,56px)}.bar #view button{padding:0 6px;font-size:12px}
+.bar{justify-content:center}.seg button{padding:0 12px;font-size:14px}}
+@media(prefers-reduced-motion:reduce){.in{animation:none}#name{transition:none}}
+</style>
+</head>
+<body>
+<div id="stage" tabindex="0" role="application" aria-label="Project cards in a circle. Scroll, drag or use the left and right arrow keys to turn it."></div>
+<div id="name" aria-live="polite"><h1 id="ttl">Nedcomoaks</h1><p id="cat">Real estate, website</p>
+  <div class="step"><button id="prev" aria-label="Previous card">←</button><span id="num">1 / 10</span><button id="next" aria-label="Next card">→</button></div></div>
+<div id="arch"><header>
+  <svg width="69" height="21" viewBox="0 0 69 21" fill="#EE550E" role="img" aria-label="Tobi"><path d="M4.97874 1.0038H10.0213V20H4.97874V1.0038Z"/><path d="M0 6.20068V1H15V6.20068H0Z"/><path d="M20.5423 5.08242L24.7244 1L40 15.9116L35.8179 19.994L20.5423 5.08242Z"/><path d="M35.2756 1.00598L39.4577 5.0884L24.1821 20L20 15.9176L35.2756 1.00598Z"/><path d="M45.0396 3.82042L48.7724 0L59 10.4678L55.2672 14.2882L45.0396 3.82042Z"/><path d="M55.2276 6.71177L58.9604 10.5322L48.7328 21L45 17.1796L55.2276 6.71177Z"/><path d="M64 1H69V20H64V1Z"/></svg>
+  <svg width="24" height="24" viewBox="0 0 24 24" fill="#EE550E" stroke="#EE550E" aria-hidden="true"><path d="M13.5 4.5V10.5H19.5V13.5H13.5V19.5H10.5V13.5H4.5V10.5H10.5V4.5H13.5Z"/></svg>
+</header><div id="head"><h2>Archive of<br>decommissioned<br>website</h2><p>A curated archive of client websites that were abandoned or left unpaid, preserved for future reference and record.</p></div></div>
+<div class="bar">
+  <div class="seg" id="view"><button aria-pressed="false">Whole circle</button><button aria-pressed="false">Close up</button><button aria-pressed="false">3D ring</button><button aria-pressed="false">Fluid ring</button><button aria-pressed="true">Archive ring</button></div>
+  <label id="tl">Tilt <input type="range" id="tilt" min="0" max="30" value="10"><output id="tv">10°</output></label>
+  <div class="seg" id="shape" hidden><button aria-pressed="true">Tall cards</button><button aria-pressed="false">Round cards</button></div>
+</div>
+<div id="msg"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>const IMGS=/*IMGS*/[];</script>
+<script>
+{
+const $=i=>document.getElementById(i),root=document.documentElement;
+const WORKS=[['Nedcomoaks','Real estate, website'],['Refuel Energy','Energy, website'],['MotoNgen','Automotive, website'],['KRFI Mortgages','Financial services, website'],['Sterling Library','Education, mobile app'],['Motomi','Automotive, website'],['Sterling Portraits','Education, mobile app'],['Nedcomoaks People','Real estate, website'],['Sterling Colour','Education, mobile app'],['Sterling Books','Education, mobile app']];
+const N=WORKS.length,STEP=2*Math.PI/N;
+
+/* Scroll feel, measured from meech213.com. */
+const PUSH=.18;        // speed added per wheel pixel
+const TOP=180;         // top speed
+const KEEP=.92;        // speed kept per 60Hz frame
+const TURN=.00063*1.8; // radians per unit of travel; theirs is .00063, for a ring seen from inside
+const BOW=.18;         // how far a card bends at top speed, as a share of its height
+
+/* Fluid ring, taken from the jar slider on agrumeafarm.it. Speeds are in screen pixels a second. */
+const WHEEL=1.15,GLIDE=2.3,DGLIDE=11,DRAG=1.5,THROW=190; // scroll gain, easing, easing while dragging, drag gain, throw in ms
+const FAST=2400;                        // speed that gives the full turn and lean
+const SWAY=18;                          // resting lean, in degrees, on a wave three cards long
+const SCATTER=[-.053,.043,-.024,.057,-.048,.029,-.038,.053]; // up/down offset, as a share of card height
+const STIFF=70,DAMP=9;                  // each card's spring; low damping lets it overshoot and settle
+const SPIN=2000,DWELL=260,INTRO=1150;   // hover spin, wait before it starts, entrance, in ms
+
+const CARD={w:200,h:250,gap:30};         // archive ring: card size and the space between cards, in pixels
+
+const calm=matchMedia('(prefers-reduced-motion: reduce)');
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),mix=(a,b,t)=>a+(b-a)*t,wrap=a=>a-2*Math.PI*Math.round(a/(2*Math.PI));
+const near=(rate,dt)=>calm.matches?1:1-Math.exp(-rate*dt);
+
+let ren;
+try{ren=new THREE.WebGLRenderer({antialias:true,alpha:true})}catch(e){$('msg').textContent='This demo needs WebGL, which this browser has turned off.'}
+if(ren){
+  const T=THREE,stage=$('stage'),FOV=30,cam=new T.PerspectiveCamera(FOV,1,10,20000),scene=new T.Scene();
+  ren.setPixelRatio(Math.min(devicePixelRatio,2));stage.append(ren.domElement);
+  const bg=new T.Color(),paint=()=>bg.setStyle(getComputedStyle(document.body).backgroundColor);
+  paint();const mo=new MutationObserver(paint);mo.observe(root,{attributes:true,attributeFilter:['data-theme']});
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change',paint);
+
+  const vert=`uniform float bow,arc;uniform vec2 size;varying vec2 u;
+  void main(){u=uv;vec3 p=vec3(position.xy*size,0.);
+    p.y+=sin(uv.x*3.14159)*bow*size.y;                    // bends with speed
+    p.y-=arc*p.x*p.x;                                     // follows the curve of the circle
+    gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}`;
+  const frag=`uniform sampler2D map;uniform vec2 size;uniform float rad,fade;uniform vec3 bg;uniform sampler2D map2;uniform float arch,blur,shade,alpha;varying vec2 u;
+  void main(){vec2 q=abs((u-.5)*size)-size*.5+rad;float d=length(max(q,0.))+min(max(q.x,q.y),0.)-rad;
+    float a=(1.-smoothstep(-fwidth(d)-2.*blur,0.,d))*alpha;if(a<.01)discard;
+    float s=size.x/size.y,k=600./800.;vec2 t=u-.5;if(s>k)t.y*=k/s;else t.x*=s/k;
+    vec3 c=texture2D(map,t+.5).rgb;
+    if(arch>0.){vec2 w=u;if(!gl_FrontFacing)w.x=1.-w.x;vec3 k3=vec3(0.);float n=0.,b=min(1.,blur);for(int i=-2;i<=2;i++)for(int j=-2;j<=2;j++){vec2 o=vec2(float(i),float(j));float g=exp(-dot(o,o)*.35);k3+=g*texture2D(map2,w+o*blur*.8/size,b).rgb;n+=g;}c=mix(c,k3/n,arch);} // the back is printed too, so text never reads mirrored
+    gl_FragColor=vec4(mix(c,bg,fade)*shade,a);}`;
+  const geo=new T.PlaneGeometry(1,1,24,24),load=new T.TextureLoader();
+  /* The card from the PDF, drawn at 4x: 200 x 252. */
+  const cv=document.createElement('canvas'),cx=cv.getContext('2d');cv.width=800;cv.height=1008;
+  const art=new T.CanvasTexture(cv);art.anisotropy=8;
+  const print=()=>{cx.setTransform(4,0,0,4,0,0);cx.fillStyle='#ecf0f1';cx.fillRect(0,0,200,252);
+    cx.fillStyle='#000';cx.font='24px "Bebas Neue",sans-serif';cx.letterSpacing='.96px';cx.fillText('NEDCO',12,35);cx.fillText('MOAKS',12,55);
+    cx.fillStyle='#1d1c1c';cx.font='700 13px NHD,Inter,sans-serif';cx.letterSpacing='0px';['Here is a collection','of photos taken on','my phone.'].forEach((l,i)=>cx.fillText(l,16,207.5+i*14));art.needsUpdate=true};
+  let born=null;const show=()=>{if(born===null){print();born=performance.now()}};print();
+  Promise.all(['24px "Bebas Neue"','500 80px NHD','400 16px NHD','700 13px NHD'].map(f=>document.fonts.load(f))).then(()=>{print();show();size()},show);setTimeout(show,2500);
+  const spring=()=>({x:0,v:0}),pull=(s,to,k,dt)=>{s.v+=((to-s.x)*k-s.v*DAMP)*dt;s.x+=s.v*dt};
+  const cards=IMGS.map((src,i)=>{
+    const map=load.load(src);map.anisotropy=8;
+    const m=new T.Mesh(geo,new T.ShaderMaterial({vertexShader:vert,fragmentShader:frag,transparent:true,side:T.DoubleSide,extensions:{derivatives:true},
+      uniforms:{map:{value:map},size:{value:new T.Vector2(1,1)},bow:{value:0},arc:{value:0},rad:{value:0},fade:{value:0},bg:{value:bg},map2:{value:art},arch:{value:0},blur:{value:0},shade:{value:1},alpha:{value:1}}}));
+    m.frustumCulled=false;m.userData={i,turn:spring(),lean:spring(),lift:spring(),px:spring(),py:spring(),over:false,queued:false,dwell:-1,spin:-1};scene.add(m);return m});
+
+  /* Five layouts. One world unit is one pixel; each gives a card's place at angle a from the current one. */
+  let W=1,H=1,view=4,from=4,blend=1,round=0,roundTo=0;
+  const X=new T.Vector3(1,0,0);const lean=[0,0,20,14,10];let TILT=lean[2]*Math.PI/180; // how far each ring leans, raising the back
+  const LAY=[
+    ()=>{const top=16,bot=W<600?128:16,R=Math.min(W/2-10,(H-top-bot)/2)/1.36;return{R,h:.56*R,cy:(bot-top)/2,flat:1}},
+    ()=>{const h=Math.min(.5*H,W*.8),R=h/.56;return{R,h,cy:H/2-.07*H-h/2-R,flat:1}},
+    ()=>{const k=Math.sin(TILT)-.17,h=Math.min(.46*H,.36*W)*(1-.5*k-1.2*k*k);return{R:h*.75/.42,h,cy:(.07-.2*k)*H,flat:0}},
+    ()=>{ // The front card is the PDF's size. The ring then gets shallower until its back row clears the heading.
+      const tilt=lean[3]*Math.PI/180,D=H/2/Math.tan(FOV*Math.PI/360),top=$('head').offsetParent?$('head').getBoundingClientRect().bottom+14:.5*H,floor=H-(W<600?142:84);
+      const slim=W/H<1.1;let R=W<600?.62*W:slim?.42*W:Math.min(.31*W,.567*H),h=Math.min(.315*H,R*.74),E=slim?1.1:.62,l; // on phones the sides run off the screen
+      for(let n=0;n<60;n++){l={R,E,h,cy:H/2-(floor-h*.55),flat:0,fluid:1,tilt};
+        let hi=-1e9;for(let a=0;a<=Math.PI;a+=.2){const z=E*(R*Math.cos(a)-R),y=l.cy-z*Math.sin(tilt),k=D/(D-z*Math.cos(tilt));hi=Math.max(hi,(y+h*deep(a)*.56)*k)}
+        if(H/2-hi>=top)break;if(E>.3)E*=.96;else if(R>h*1.3)R*=.96;else h*=.97}
+      return l},
+    ()=>{ // The 3D ring under the PDF's heading. A true circle of 200 x 250 cards, 30 apart; it only shrinks if that cannot fit.
+      const tilt=lean[4]*Math.PI/180,D=H/2/Math.tan(FOV*Math.PI/360),top=($('head').offsetParent?$('head').getBoundingClientRect().bottom:.5*H)+12,floor=H-(W<600?142:84);
+      let h=CARD.h,l,hi;
+      for(let n=0;n<80;n++){const R=h/CARD.h*(CARD.gap+CARD.w*Math.cos(STEP/2))/(2*Math.sin(STEP/2));l={R,h,cy:H/2-(floor-h*.5),flat:0,tilt};hi=-1e9;
+        for(let a=0;a<=3.2;a+=.2){const z=R*Math.cos(a)-R,y=l.cy-z*Math.sin(tilt)+h*.5;hi=Math.max(hi,y*D/(D-z*Math.cos(tilt)))}
+        if(H/2-hi>=top)break;h*=.98}
+      l.cy+=Math.max(0,H/2-hi-top)/2;return l}];
+  const deep=a=>mix(.55,1,(1+Math.cos(a))/2);
+  let L=LAY.map(f=>f());
+  const place=(l,a)=>{
+    if(l.fluid){const f=(1+Math.cos(a))/2,p=new T.Vector3(l.R*Math.sin(a),0,l.E*(l.R*Math.cos(a)-l.R)).applyAxisAngle(X,l.tilt);p.y+=l.cy;
+      return{p,q:new T.Quaternion().setFromEuler(new T.Euler(0,.4*Math.sin(a),0)),h:l.h*deep(a),arc:0,fade:.45*(1-f)}} // cards face you, like the jars
+    if(l.flat)return{p:new T.Vector3(l.R*Math.sin(a),l.cy+l.R*Math.cos(a),0),q:new T.Quaternion().setFromEuler(new T.Euler(0,0,-a)),h:l.h,arc:.2/l.R,fade:0};
+    const p=new T.Vector3(l.R*Math.sin(a),0,l.R*Math.cos(a)-l.R).applyAxisAngle(X,l.tilt??TILT);p.y+=l.cy;
+    return{p,q:new T.Quaternion().setFromAxisAngle(X,l.tilt??TILT).multiply(new T.Quaternion().setFromEuler(new T.Euler(0,a,0))),h:l.h,arc:0,fade:.62*(1-Math.cos(a))/2};
+  };
+  function size(){
+    W=stage.clientWidth;H=stage.clientHeight;ren.setSize(W,H,false);cam.aspect=W/H;
+    cam.position.z=H/2/Math.tan(FOV*Math.PI/360);cam.updateProjectionMatrix();L=LAY.map(f=>f());label();
+  }
+  function label(){
+    const l=L[view],s=$('name').style;
+    if(view===0){s.setProperty('--y',H/2-l.cy+'px');s.setProperty('--w',l.R*1.16+'px');s.setProperty('--fs',l.R*.15+'px')}
+    else{s.setProperty('--y',Math.min(H-(W<600?235:85),(view===1?.07*H+l.h:H/2-l.cy+l.h*.57)+85)+'px');s.setProperty('--w','560px');s.setProperty('--fs','4.4vw')}
+  }
+
+  /* Motion */
+  let ang=0,v=0,goal=null,now=-1,t0=null,last=0,drag=null;
+  let tgt=0,vx=0; // fluid ring: where it is heading, and the drag speed
+  const pxa=()=>STEP/(W<=480?W/3*1.15:W<=1024?W/3*1.265:W/4*.92); // radians per pixel of travel; one card per jar spacing
+  const nudge=d=>{if(view===3){tgt+=d*WHEEL*pxa();return}d*=PUSH;goal=null;v=clamp(v+d,-TOP,TOP)};
+  const to=d=>{if(view===3){tgt=(Math.round(tgt/STEP)+d)*STEP;return}goal=(Math.round((goal??ang)/STEP)+d)*STEP;v=0};
+  stage.addEventListener('wheel',e=>{e.preventDefault();const u=e.deltaMode===1?33:e.deltaMode===2?H:1,d=Math.abs(e.deltaY)>=Math.abs(e.deltaX)?e.deltaY:e.deltaX;nudge(d*u)},{passive:false});
+  $('prev').onclick=()=>to(-1);$('next').onclick=()=>to(1);
+  addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.target.id==='tilt')return;const d={ArrowLeft:-1,ArrowUp:-1,ArrowRight:1,ArrowDown:1}[e.key];if(d){e.preventDefault();to(d)}});
+
+  const ray=new T.Raycaster(),pt=new T.Vector2();
+  const pick=e=>{ // tests each card's own rectangle, front card first
+    pt.set(e.clientX/W*2-1,1-e.clientY/H*2);ray.setFromCamera(pt,cam);
+    const h=ray.intersectObjects(cards)[0];return h?h.object.userData.i:-1};
+  const at=e=>{const l=L[view];return l.flat?Math.atan2(e.clientX-W/2,H/2-e.clientY-l.cy):(e.clientX-W/2)/l.R};
+  stage.onpointerdown=e=>{if(e.button||drag)return;drag={id:e.pointerId,a:at(e),x:e.clientX,y:e.clientY,moved:false,sp:0,lx:e.clientX,t:performance.now()};vx=0;v=0;goal=null;stage.setPointerCapture(e.pointerId)};
+  const mouse={on:false,x:0,y:0,amt:0,nx:0,ny:0};stage.onpointerleave=()=>mouse.on=false;
+  stage.onpointermove=e=>{
+    mouse.on=e.pointerType==='mouse';mouse.x=e.clientX;mouse.y=e.clientY;
+    if(!drag){if(mouse.on)stage.classList.toggle('hit',pick(e)>=0);return}
+    if(e.pointerId!==drag.id)return;
+    if(!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<6)return;
+    if(!drag.moved){drag.moved=true;drag.a=at(e);drag.lx=e.clientX;stage.classList.add('grab')}
+    if(view===3){const dx=e.clientX-drag.lx,t=performance.now();vx=vx*.72+dx/Math.max(1,t-drag.t)*.28;drag.lx=e.clientX;drag.t=t;tgt-=dx*DRAG*pxa();return}
+    const a=at(e),d=wrap(a-drag.a),t=performance.now(),g=Math.max(t-drag.t,4);drag.a=a;drag.t=t;
+    ang-=d;drag.sp=mix(drag.sp,-d/g*16.67/TURN,.4);
+  };
+  const drop=e=>{if(!drag||e.pointerId!==drag.id)return;const d=drag;drag=null;stage.classList.remove('grab');
+    if(d.moved){if(view===3){if(performance.now()-d.t<80)tgt-=clamp(vx,-3.5,3.5)*DRAG*THROW*pxa()}else if(performance.now()-d.t<80)v=clamp(d.sp,-TOP,TOP)}
+    else if(e.type==='pointerup'){const i=pick(e);if(i>=0){if(view===3)tgt=ang+wrap(i*STEP-ang);else goal=ang+wrap(i*STEP-ang)}}};
+  stage.onpointerup=stage.onpointercancel=drop;
+
+  const seg=(id,fn)=>{const b=[...$(id).children];b.forEach((x,i)=>x.onclick=()=>{b.forEach((y,j)=>y.setAttribute('aria-pressed',i===j));fn(i)})};
+  seg('view',i=>{if(i===view)return;from=view;view=i;blend=0;v=0;goal=null;tgt=ang;drag=null;dress();size()});
+  function dress(){document.body.classList.toggle('arch',view>2);document.body.classList.toggle('high',view===4);paint();$('tl').hidden=view<2;$('shape').hidden=view>2;if(view>1){$('tilt').value=lean[view];$('tv').textContent=lean[view]+'°'}}
+  $('tilt').oninput=e=>{lean[view]=+e.target.value;TILT=lean[2]*Math.PI/180;$('tv').textContent=e.target.value+'°';L=LAY.map(f=>f());label()};
+  seg('shape',i=>roundTo=i);
+
+  let bow=0;
+  /* One frame of the fluid ring. sp is the speed in pixels a second, positive when cards move left. */
+  const RAD=Math.PI/180,Y=new T.Vector3(0,1,0),Z=new T.Vector3(0,0,1),q1=new T.Quaternion(),sp3=new T.Vector3();
+  let moving=-1;
+  const quint=x=>x<.5?16*x**5:1-Math.pow(-2*x+2,5)/2;
+  function tide(t,dt,sp){
+    const live=!calm.matches,on=live&&mouse.on&&view===3,ps=clamp(sp/FAST,-1,1),fast=ps*ps,held=drag&&drag.moved;
+    mouse.amt+=((on?1:0)-mouse.amt)*(1-Math.exp(-3*dt));if(!on&&mouse.amt<.001)mouse.amt=0;
+    if(on){const k=1-Math.exp(-4*dt);mouse.nx+=(mouse.x/W*2-1-mouse.nx)*k;mouse.ny+=(mouse.y/H*2-1-mouse.ny)*k}
+    if(held||Math.abs(sp)>6)moving=t;
+    const hot=on&&!held?pick({clientX:mouse.x,clientY:mouse.y}):-1,slow=!held&&Math.abs(sp)<STEP/pxa()*1.4,P=mouse.amt;
+    if(on&&!drag)stage.classList.toggle('hit',hot>=0);
+    const come=born===null?0:live?1-Math.pow(1-clamp((t-born)/INTRO,0,1),3):1;
+    return(c,i,a,h)=>{
+      const o=c.userData,w=h*.794,f=(1+Math.cos(a))/2;
+      let turn=live?ps*38:0,lean=live?Math.sign(sp)*fast*6:0,lift=0,x=0,y=0;
+      if(P>0){ // cards near the pointer turn and drift towards it
+        sp3.copy(c.position).project(cam);const dx=mouse.x-(sp3.x+1)*W/2,dy=mouse.y-(1-sp3.y)*H/2,r=w*1.6;
+        const nr=Math.exp(-(dx*dx+dy*dy)/(r*r)),s=Math.tanh(dx/r),v=Math.tanh(dy/(h*.8)),am=P*(.3+.7*nr);
+        turn+=s*30*am;lean+=s*5*nr*P;lift=.05*nr*P;x=s*16*nr*P+mouse.nx*P*26*f;y=v*16*nr*P+mouse.ny*P*26*f*.5;
+      }
+      const k=STIFF*(.85+.3*(i*.618034%1)),n=dt>.02?2:1;
+      for(let j=0;j<n;j++){pull(o.turn,turn,k,dt/n);pull(o.lean,lean,k,dt/n);pull(o.lift,lift,k,dt/n);pull(o.px,x,k,dt/n);pull(o.py,y,k,dt/n)}
+      // Rest the pointer on a card and it spins round once.
+      const over=hot===i;if(over&&!o.over){o.queued=true;o.enter=t}if(!over)o.queued=false;o.over=over;
+      if(!over||!slow)o.dwell=-1;else if(o.dwell<0)o.dwell=t;
+      if(over&&o.queued&&o.spin<0&&o.dwell>=0&&(o.enter>moving||t-o.dwell>=DWELL)){o.spin=t;o.queued=false}
+      let spin=0;if(o.spin>=0){const p=(t-o.spin)/SPIN;if(p>=1)o.spin=-1;else spin=quint(p)}
+      const th=o.turn.x+360*(spin+(live?come:0)),face=Math.abs(Math.cos(th*RAD));
+      return{x:o.px.x,y:o.py.x+SCATTER[i%8]*h*f+(1-come)*56,lean:Math.sin((i-ang/STEP)/3*2*Math.PI)*SWAY+o.lean.x,turn:th,
+        s:(.9+.1*come)*(1-fast*.05)*(1+o.lift.x),alpha:come,shade:mix(.94,1,f)*mix(.86,1,face),blur:(1-f)*(1-f)*(W<600?1.5:3)+fast*(W<600?1.6:3.2)}};
+  }
+  function frame(t){
+    requestAnimationFrame(frame);if(t0===null)t0=t;
+    const dt=clamp((t-last)/1000,0,.05);last=t;
+    const a0=ang;
+    if(view===3)ang+=(tgt-ang)*near(drag&&drag.moved?DGLIDE:GLIDE,dt);
+    else if(goal!==null){ang+=(goal-ang)*near(7,dt);if(Math.abs(goal-ang)<.0004){ang=goal;goal=null}}
+    else if(!drag){const k=Math.pow(KEEP,60*dt);ang+=TURN*KEEP*v*(1-k)/(1-KEEP);v*=k;if(Math.abs(v)<.02)v=0}
+    // Bend follows the real turning speed, so scroll, drag and keys all bend the same way.
+    const sp=dt?clamp((ang-a0)/(dt*60)/TURN/TOP,-1,1):0;
+    bow+=((calm.matches?0:sp*BOW)-bow)*(1-Math.exp(-14*dt));
+    round+=(roundTo-round)*near(9,dt);
+    blend=calm.matches?1:Math.min(1,blend+dt/1.1);const e=blend<.5?4*blend**3:1-Math.pow(-2*blend+2,3)/2;
+    const deal=calm.matches||view===3?1:1-Math.pow(1-clamp((t-t0-150)/1500,0,1),4); // cards deal out from the top on load
+    const part=n=>(view===n?e:0)+(from===n&&e<1?1-e:0),F=part(3),paper=F+part(4),flow=F>0?tide(t,dt,dt?(ang-a0)/dt/pxa():0):null; // F: how far into the fluid ring we are
+    cards.forEach((c,i)=>{
+      const a=wrap(i*STEP-ang)*deal,B=place(L[view],a),A=blend<1?place(L[from],a):B;
+      c.position.lerpVectors(A.p,B.p,e);c.quaternion.copy(A.q).slerp(B.q,e);
+      const lift=1+.14*(1-part(4))*Math.pow(Math.max(0,Math.cos(a)),24);
+      const g=flow&&flow(c,i,a,mix(A.h,B.h,e)),h=mix(A.h,B.h,e)*mix(lift,g?g.s:1,F),w=h*(.75+(200/252-.75)*F+(CARD.w/CARD.h-.75)*part(4)),d=h*.86,u=c.material.uniforms,rd=round*(1-paper);
+      if(g){c.position.x+=g.x*F;c.position.y-=g.y*F;c.quaternion.multiply(q1.setFromAxisAngle(Z,-g.lean*F*RAD)).multiply(q1.setFromAxisAngle(Y,g.turn*F*RAD))}
+      u.arch.value=paper;u.blur.value=g?g.blur*F:0;u.alpha.value=g?mix(1,g.alpha,F):1;u.shade.value=(g?mix(1,g.shade,F):1)*mix(1,.88+.12*Math.abs(Math.cos(a)),paper-F);c.material.depthTest=F===0;
+      u.size.value.set(mix(w,d,rd),mix(h,d,rd));c.scale.set(1,1,1);
+      u.rad.value=mix(h*mix(.035,10/252,paper),d/2,rd);u.bow.value=bow*(1-rd*.5)*(1-F);u.arc.value=mix(A.arc,B.arc,e)*(1-rd);u.fade.value=mix(A.fade,B.fade,e);
+      c.renderOrder=Math.round(c.position.z)+(Math.cos(a)>0?1:0);
+    });
+    const n=((Math.round(ang/STEP)%N)+N)%N;
+    if(n!==now){now=n;$('ttl').textContent=WORKS[n][0];$('cat').textContent=WORKS[n][1];$('num').textContent=`${n+1} / ${N}`;for(const x of [$('ttl'),$('cat')]){x.classList.remove('in');void x.offsetWidth;x.classList.add('in')}}
+    ren.render(scene,cam);
+  }
+  // The shader sizes the cards, so hit-testing has to use the same size.
+  const inv=new T.Matrix4(),lr=new T.Ray(),pl=new T.Plane(new T.Vector3(0,0,1),0),hp=new T.Vector3();
+  for(const c of cards)c.raycast=(r,out)=>{inv.copy(c.matrixWorld).invert();lr.copy(r.ray).applyMatrix4(inv);const s=c.material.uniforms.size.value;
+    if(lr.intersectPlane(pl,hp)&&Math.abs(hp.x)<s.x/2&&Math.abs(hp.y)<s.y/2){const p=hp.clone().applyMatrix4(c.matrixWorld);out.push({distance:r.ray.origin.distanceTo(p),point:p,object:c})}};
+  const ro=new ResizeObserver(size);ro.observe(stage);dress();size();requestAnimationFrame(frame);
+}
+}
+</script>
+</body>
+</html>

@@ -3,6 +3,13 @@
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
 const phone = window.matchMedia('(max-width: 767px)')
 
+/* On the Collection of websites page this opens in a frame that is still hidden:
+   the opening animation waits until it shows (web-next/lib/ripple.js). */
+const waits = window.frameElement?.dataset.wait === ''
+const started = waits
+  ? new Promise((go) => window.addEventListener('collection:play', go, { once: true }))
+  : Promise.resolve()
+
 /* ── Menu overlay: grows out of the menu button ── */
 
 const menu = document.getElementById('menu')
@@ -107,7 +114,7 @@ if ('IntersectionObserver' in window && !reduced.matches) {
       io.unobserve(entry.target)
     })
   }, { rootMargin: '0px 0px -8% 0px', threshold: 0.12 })
-  revealables.forEach((el) => io.observe(el))
+  started.then(() => revealables.forEach((el) => io.observe(el)))
 } else {
   revealables.forEach((el) => el.classList.add('is-in'))
 }
@@ -139,7 +146,7 @@ if (hero) {
     auto()
   }))
   show(0)
-  auto()
+  started.then(auto)
 
   /* The green disc drifts towards the pointer; the dark copy of the headline is
      clipped to the disc, so the letters it covers turn dark. */

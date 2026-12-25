@@ -92,7 +92,7 @@ const ImageLightbox = ({ images = [], index, onClose, onIndexChange }) => {
         </div>
       )}
 
-      <button type="button" className={styles.close} onClick={onClose} aria-label="Close">
+      <button type="button" className={styles.close} onClick={onClose} data-cursor="snap-close" aria-label="Close">
         <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
           <path d="M4 4l12 12M16 4L4 16" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
         </svg>
@@ -104,6 +104,7 @@ const ImageLightbox = ({ images = [], index, onClose, onIndexChange }) => {
             type="button"
             className={`${styles.nav} ${styles.prev}`}
             onClick={() => step(-1)}
+            data-cursor="snap-prev"
             aria-label="Previous image"
           >
             <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">
@@ -114,6 +115,7 @@ const ImageLightbox = ({ images = [], index, onClose, onIndexChange }) => {
             type="button"
             className={`${styles.nav} ${styles.next}`}
             onClick={() => step(1)}
+            data-cursor="snap-next"
             aria-label="Next image"
           >
             <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">

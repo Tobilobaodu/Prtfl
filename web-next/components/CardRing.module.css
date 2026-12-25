@@ -1,0 +1,112 @@
+/* The page is exactly one screen: scrolling turns the ring instead. */
+.root {
+  position: relative;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  color: var(--black-pitch-nah);
+}
+
+.stage {
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+}
+.stage[data-hit] { cursor: pointer; }
+.stage[data-grab] { cursor: grabbing; }
+.stage:focus-visible { outline: 2px solid var(--orange); outline-offset: -4px; }
+.stage canvas { display: block; width: 100%; height: 100%; }
+
+/* The cards size themselves to the space under this block (lib/cardRing.js),
+   so its height sets theirs. --was and the min-height hold it at the size the
+   design was drawn with; the text inside is display-xlarge and body-small. */
+.head {
+  --was: clamp(36px, min(5.556vw, 10vh), 104px);
+  --gap: clamp(12px, 2.6vh, 22px);
+  --rows: 2;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-height: calc(var(--was) * 2.7 + var(--gap) + var(--rows) * 18px);
+  margin-top: calc(clamp(20px, 4vh, 32px) + 24px + clamp(10px, 1.75vh, 14px));
+  padding: 0 20px;
+  text-align: center;
+  pointer-events: none;
+}
+.root[data-ring='fluid'] .head { margin-top: calc(clamp(20px, 4vh, 32px) + 24px + clamp(18px, 7.4vh, 60px)); }
+/* .root would otherwise move down with the block's margin. */
+.root::before { content: ''; display: table; }
+
+.heading {
+  margin: 0;
+  font-size: min(var(--was), var(--type-display-xlarge-size));
+  line-height: var(--type-display-xlarge-line-height);
+  font-weight: var(--type-display-xlarge-weight);
+}
+.heading span { display: block; }
+
+.intro {
+  max-width: 343px;
+  margin: var(--gap) 0 0;
+  font-size: var(--type-body-small-size);
+  line-height: var(--type-body-small-line-height);
+  font-weight: var(--type-body-small-weight);
+}
+
+.plain {
+  position: relative;
+  margin: 40px 0 0;
+  padding: 0;
+  list-style: none;
+  text-align: center;
+  line-height: 2.5;
+}
+.plain a { text-decoration: underline; }
+
+/* A website covers everything, the nav (100) and cross cursor (9999) included. */
+.frames iframe,
+.pour {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.frames iframe { z-index: 10000; visibility: hidden; background: #1c1c1c; }
+.frames iframe[data-on] { visibility: visible; }
+.pour { z-index: 10001; transition: opacity 0.35s; }
+.pour[hidden],
+.back[hidden] { display: none; }
+
+.back {
+  position: fixed;
+  z-index: 10002;
+  left: 50%;
+  bottom: 20px;
+  translate: -50% 0;
+  min-height: 44px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 99px;
+  background: #fff;
+  color: #1c1c1c;
+  font: 500 15px var(--font-nhd);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.31);
+  cursor: pointer;
+  animation: arrive 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.back:hover { background: #75c69c; }
+.back:focus-visible { outline: 2px solid var(--orange); outline-offset: 3px; }
+@keyframes arrive { from { opacity: 0; transform: translateY(10px); } }
+
+@media (max-width: 420px) {
+  .head { --rows: 3; }
+}
+@media (max-width: 600px) {
+  .head { --was: clamp(36px, 12vw, 56px); }
+}

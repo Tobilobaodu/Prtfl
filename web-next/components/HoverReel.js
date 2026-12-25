@@ -61,7 +61,9 @@ const thumbFor = (project) => {
  * Decorative: the whole thing is aria-hidden and pointer-events: none, so it
  * never intercepts a click meant for the row underneath.
  */
-const HoverReel = ({ projects = [], active = null }) => {
+const HoverReel = ({ projects: rows = [], active = null }) => {
+  // The Collection of websites row has no picture of its own, only the pill.
+  const projects = React.useMemo(() => rows.filter((p) => !p.collection), [rows])
   const cardRef = React.useRef(null)
   const pillRef = React.useRef(null)
 
@@ -105,7 +107,8 @@ const HoverReel = ({ projects = [], active = null }) => {
   }, [])
 
   const activeIndex = active ? projects.findIndex((p) => p.id === active.id) : -1
-  const visible = enabled && activeIndex >= 0
+  const visible = enabled && Boolean(active) && rows.some((p) => p.id === active.id)
+  const pictured = visible && activeIndex >= 0
 
   // The strip holds its last position when nothing is active, so leaving the
   // list never sends the imagery travelling back to the first cell — it simply
@@ -193,15 +196,15 @@ const HoverReel = ({ projects = [], active = null }) => {
   }, [visible, reduced])
 
   // Nothing to preview, or a device with no pointer to follow.
-  if (!enabled || projects.length === 0) return null
+  if (!enabled || rows.length === 0) return null
 
-  const offset = (reelIndex / projects.length) * 100
+  const offset = (reelIndex / Math.max(1, projects.length)) * 100
 
   return (
     <>
       <div
         ref={cardRef}
-        className={`${styles.card} ${visible ? styles.isVisible : ""}`}
+        className={`${styles.card} ${pictured ? styles.isVisible : ""}`}
         aria-hidden="true"
       >
         <div className={styles.cardInner}>

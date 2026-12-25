@@ -1,7 +1,14 @@
 import {defineType, defineField} from 'sanity'
 import {DEMOS} from './demos'
 
-const opensDemo = ({parent}: {parent?: {opens?: string}}) => parent?.opens === 'demo'
+type Parent = {parent?: {opens?: string}}
+const opensDemo = ({parent}: Parent) => parent?.opens === 'demo'
+const opensCollection = ({parent}: Parent) => parent?.opens === 'collection'
+const noCaseStudy = (context: Parent) => opensDemo(context) || opensCollection(context)
+
+// The Collection of websites row shows only a title, so it can leave these empty.
+const requiredUnlessCollection = (value: unknown, context: {parent?: unknown}) =>
+  value || opensCollection(context as Parent) ? true : 'Required'
 
 export default defineType({
   name: 'project',
@@ -28,11 +35,12 @@ export default defineType({
       title: 'Opens',
       type: 'string',
       description:
-        'What the project opens from the homepage, Portfolio, Sandbox and "More projects" lists. A live demo opens in a new tab and needs no case study.',
+        'What the project opens from the homepage, Portfolio, Sandbox and "More projects" lists. A live demo opens in a new tab and needs no case study. Collection of websites opens the ring of website cards, edited under Collection of websites in the sidebar; use it on one project only.',
       options: {
         list: [
           {title: 'Case study', value: 'caseStudy'},
-          {title: 'Live demo', value: 'demo'}
+          {title: 'Live demo', value: 'demo'},
+          {title: 'Collection of websites', value: 'collection'}
         ],
         layout: 'radio',
         direction: 'horizontal'
@@ -65,13 +73,13 @@ export default defineType({
       name: 'client',
       title: 'Client/Brand',
       type: 'string',
-      validation: Rule => Rule.required()
+      validation: Rule => Rule.custom(requiredUnlessCollection)
     }),
     defineField({
       name: 'year',
       title: 'Year',
       type: 'string',
-      validation: Rule => Rule.required()
+      validation: Rule => Rule.custom(requiredUnlessCollection)
     }),
     defineField({
       name: 'projectType',
@@ -84,7 +92,13 @@ export default defineType({
       title: 'Case Study Hero Image',
       type: 'image',
       options: {hotspot: true},
-      validation: Rule => Rule.required(),
+      // The collection only needs one if it is also on the Work page, which shows cards.
+      validation: Rule =>
+        Rule.custom((image: {asset?: unknown} | undefined, context) =>
+          (context.parent as {featured?: boolean} | undefined)?.featured
+            ? Boolean(image?.asset) || 'Required'
+            : requiredUnlessCollection(image?.asset, context)
+        ),
       description: 'Image displayed at the top of the case study page (full width × 434px). Also used on the Portfolio cards and, without a hover image, the homepage hover preview, so a live demo project needs one too.'
     }),
     defineField({
@@ -99,7 +113,7 @@ export default defineType({
       title: 'Intro Text',
       type: 'text',
       description: 'First paragraph shown on case study page',
-      hidden: opensDemo
+      hidden: noCaseStudy
     }),
     defineField({
       name: 'shortDescription',
@@ -113,14 +127,14 @@ export default defineType({
       type: 'boolean',
       description: 'Requires password to view full case study',
       // A demo is a public HTML page, so a password would guard nothing.
-      hidden: opensDemo
+      hidden: noCaseStudy
     }),
     defineField({
       name: 'password',
       title: 'Access Password',
       type: 'string',
       description: 'Password required to access this case study (leave blank for public access)',
-      hidden: opensDemo
+      hidden: noCaseStudy
     }),
     defineField({
       name: 'featured',
@@ -154,10 +168,10 @@ export default defineType({
       opens: 'opens'
     },
     prepare({title, client, year, heroImage, hoverImage, locked, opens}) {
-      const mark = opens === 'demo' ? '↗' : locked ? '🔒' : ''
+      const mark = opens === 'demo' ? '↗' : opens === 'collection' ? '→' : locked ? '🔒' : ''
       return {
         title: `${title} ${mark}`,
-        subtitle: `${client} • ${year}`,
+        subtitle: [client, year].filter(Boolean).join(' • '),
         media: hoverImage || heroImage
       }
     }

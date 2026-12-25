@@ -65,6 +65,7 @@ const nextConfig = {
       { source: '/nedcomoaks-demo/:page(about|projects|contact)', destination: '/nedcomoaks-demo/:page.html' },
       { source: '/sample-app-demo', destination: '/sample-app-demo/index.html' },
       { source: '/sterling-demo', destination: '/sterling-demo/index.html' },
+      { source: '/glass-carousel-demo', destination: '/glass-carousel-demo/index.html' },
     ]
   },
 

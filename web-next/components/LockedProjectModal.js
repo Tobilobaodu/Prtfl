@@ -141,7 +141,7 @@ const LockedProjectModal = ({ isOpen, onClose, projectSlug, onPasswordCorrect, p
         aria-modal="true"
         aria-labelledby="locked-project-title"
       >
-        <button className={styles.close} onClick={onClose} type="button" aria-label="Close dialog">
+        <button className={styles.close} onClick={onClose} type="button" data-cursor="snap-close" aria-label="Close dialog">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
             <rect width="24" height="24" rx="12" fill="#ECF0F1" />
             <path d="M17.5563 7.75736L13.3137 12L17.5563 16.2426L16.1421 17.6569L11.8995 13.4142L7.65685 17.6569L6.24264 16.2426L10.4853 12L6.24264 7.75736L7.65685 6.34315L11.8995 10.5858L16.1421 6.34315L17.5563 7.75736Z" fill="#EE550E" />

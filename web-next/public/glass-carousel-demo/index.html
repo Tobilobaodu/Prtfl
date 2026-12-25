@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Glass carousel — Tobiloba Odu</title>
+  <meta name="robots" content="noindex">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/glass-carousel-demo/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js" defer></script>
+  <script src="/glass-carousel-demo/script.js" defer></script>
+</head>
+<body>
+  <header class="header">
+    <a class="header-logo" href="/glass-carousel-demo">Tobiloba Odu</a>
+    <nav class="header-nav" aria-label="Main">
+      <div class="header-nav__bg" aria-hidden="true"></div>
+      <ul class="header-nav__list">
+        <li><a class="header-nav__link is-active" href="/glass-carousel-demo"><span class="header-nav__inner" data-text="Works"><span class="header-nav__text">Works</span></span></a></li>
+        <li><a class="header-nav__link" href="/experience"><span class="header-nav__inner" data-text="Profile"><span class="header-nav__text">Profile</span></span></a></li>
+        <li><a class="header-nav__link" href="/?contact"><span class="header-nav__inner" data-text="Contact"><span class="header-nav__text">Contact</span></span></a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <!-- Built by script.js from the WORKS list. -->
+  <main class="index" id="index">
+    <h1 class="sr-only">Works</h1>
+    <div class="controller" id="controller">
+      <div class="stage" id="stage"></div>
+    </div>
+  </main>
+
+  <div class="work-page" id="work-page" hidden>
+    <div class="work-page__body">
+      <p class="work-page__category" id="work-category"></p>
+      <h2 class="work-page__title" id="work-title"></h2>
+      <button class="nav-button nav-button--back" id="work-back" type="button" aria-label="Back to works"></button>
+    </div>
+  </div>
+
+  <!-- The bend the opening image makes as it lands. Bounding-box units, so it
+       fits whatever size the image is. -->
+  <svg class="clip-svg" width="0" height="0" aria-hidden="true">
+    <defs>
+      <clipPath id="thumbnail-clip-path" clipPathUnits="objectBoundingBox">
+        <path class="thumbnail-clip-path" d="M0,0 H1 V1 Q0.5,1 0,1 Z" />
+      </clipPath>
+    </defs>
+  </svg>
+</body>
+</html>

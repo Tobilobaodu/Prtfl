@@ -42,7 +42,10 @@ const IMAGE = `{
 // is forced off for it: a stale lock left on from before the switch would
 // otherwise put a password gate in front of a page anyone can open.
 const DEMO_URL = `"demoUrl": select(opens == "demo" => coalesce(demo, linkUrl))`
-const LOCKED = `"locked": select(opens == "demo" => false, locked)`
+// The Collection of websites (app/archive) is a page of its own, so its row
+// links there. Never locked either, for the same reason.
+const COLLECTION = `"collection": opens == "collection"`
+const LOCKED = `"locked": select(opens in ["demo", "collection"] => false, locked)`
 
 // `slug` is nested for the same reason — the markup reads project.slug.current.
 const PROJECT_CARD = `{
@@ -52,6 +55,7 @@ const PROJECT_CARD = `{
   year,
   ${LOCKED},
   ${DEMO_URL},
+  ${COLLECTION},
   "slug": { "current": slug.current },
   heroImage ${IMAGE},
   hoverImage ${IMAGE}
@@ -100,6 +104,7 @@ export const PORTFOLIO_PROJECTS = `
       year,
       ${LOCKED},
       ${DEMO_URL},
+      ${COLLECTION},
       shortDescription,
       "slug": { "current": slug.current },
       heroImage ${IMAGE}
@@ -127,6 +132,17 @@ export const CS_COMPONENT_SAMPLES = `{
 export const SANDBOX_PROJECTS = `
   ${ranked('showOnSandbox', 'sandbox')} ${PROJECT_CARD}
 `
+
+/** Whether the lists have a row for the Collection of websites page. */
+export const HAS_COLLECTION = `count(*[_type == "project" && opens == "collection"]) > 0`
+
+/** The page itself (schemaTypes/websiteCollection.ts). Null until it is filled in. */
+export const COLLECTION_PAGE = `*[_id == "websiteCollection"][0]{
+  ring,
+  heading,
+  intro,
+  cards[]{ "src": website, name, "kind": category, "about": description, "front": front.asset->url }
+}`
 
 /**
  * Photography — was allSanityPhotography(sort: {order: ASC}).
@@ -185,7 +201,7 @@ export const ALL_PROJECT_SLUGS = `
 export const SITEMAP_PROJECT_SLUGS = `
   *[_type == "project"
     && defined(slug.current)
-    && opens != "demo"
+    && !(opens in ["demo", "collection"])
     && (locked == true || count(*[_type == "caseStudy" && project._ref == ^._id]) > 0)]{
     "slug": slug.current
   }
@@ -224,7 +240,7 @@ export const CASE_STUDY_BODY = `
       pods[]{ ..., image{ ..., asset-> }, icon{ ..., asset-> } }
     },
     project->{ "id": _id, title, client, year, projectType, introText, shortDescription },
-    "relatedProjects": relatedProjects[]->{ "id": _id, title, client, year, slug, ${DEMO_URL} }
+    "relatedProjects": relatedProjects[]->{ "id": _id, title, client, year, slug, ${DEMO_URL}, ${COLLECTION} }
   }
 `
 
@@ -243,6 +259,7 @@ export const CASE_STUDY_SHELL = `
     shortDescription,
     ${LOCKED},
     ${DEMO_URL},
+    ${COLLECTION},
     "slug": slug.current,
     heroImage ${IMAGE}
   }
@@ -264,6 +281,7 @@ export const AUTO_RELATED_PROJECTS = `
       client,
       year,
       slug,
-      ${DEMO_URL}
+      ${DEMO_URL},
+      ${COLLECTION}
     }
 `

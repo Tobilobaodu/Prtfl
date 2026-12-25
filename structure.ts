@@ -6,6 +6,7 @@ import {ImageIcon} from '@sanity/icons/Image'
 import {CalendarIcon} from '@sanity/icons/Calendar'
 import {SortIcon} from '@sanity/icons/Sort'
 import {PROJECT_ORDER_ID} from './schemaTypes/projectOrder'
+import {WEBSITE_COLLECTION_ID} from './schemaTypes/websiteCollection'
 
 export const structure = (S: StructureBuilder) =>
   S.list()
@@ -20,6 +21,17 @@ export const structure = (S: StructureBuilder) =>
             .schemaType('projectOrder')
             .documentId(PROJECT_ORDER_ID)
             .title('Project order')
+        ),
+
+      // One document: the ring of website cards at /archive.
+      S.listItem()
+        .title('Collection of websites')
+        .icon(DocumentsIcon)
+        .child(
+          S.document()
+            .schemaType('websiteCollection')
+            .documentId(WEBSITE_COLLECTION_ID)
+            .title('Collection of websites')
         ),
 
       S.divider(),

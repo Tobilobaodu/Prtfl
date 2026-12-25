@@ -62,7 +62,11 @@
  *   - the intro loader's sideways wipe reveal (a clip-path edge; nothing moves)
  *   - the HoverReel scale reveal and reel roll (contained in a ~389px box)
  *   - row title/meta opacity fades (no movement at all)
+ *   - the cross cursor snapping open on icon buttons (contained in the button)
  *   - the nav's hide-on-scroll slide (the nav bar only, not the page)
+ *   - the Collection of websites ring, which only turns when scrolled or
+ *     dragged, and the ripple a clicked card opens with (lib/ripple.js). The
+ *     ripple fills the screen, so it bends the rule above: Tobiloba's choice
  *   - TOC anchor scrolling (a discrete move the visitor asked for)
  *
  * The line is drawn here rather than per-component because it was previously
@@ -407,28 +411,66 @@ button {
 
 .cross-cursor {
   position: fixed;
-  top: 0;
-  left: 0;
+  inset: 0 auto auto 0;
   /* Above the nav (100), the menu and the contact panel. */
   z-index: 9999;
   width: 14px;
   height: 14px;
+  /* It becomes a popover inside the lightbox; these undo the browser's popover
+     box so it looks the same there. */
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  overflow: visible;
+  color: var(--orange);
   pointer-events: none;
   opacity: 0;
   transition: opacity 0.2s;
   will-change: transform;
 }
 .x-out .cross-cursor { opacity: 1; }
+.cross-cursor-disc {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--disc, 40px);
+  height: var(--disc, 40px);
+  border-radius: 50%;
+  background: var(--orange);
+  /* CrossCursor.js springs this open. */
+  transform: translate(-50%, -50%) scale(0);
+}
 .cross-cursor svg {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
   height: 100%;
   overflow: visible;
-  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), color 0.15s;
 }
-/* Over links, buttons and the project lists, the X spins away (the lists have
+.cross-cursor .cross-cursor-arrow { transform: scale(0); }
+
+/* Snapped to an icon button (data-cursor="snap-*"): the icon stays well inside
+   the disc. The X at rest is the close icon; turned 45 degrees it is the plus. */
+.cross-cursor[data-snap] svg { color: #fff; }
+.cross-cursor[data-snap] { --icon: 1.2; }
+.cross-cursor[data-snap="close"] .cross-cursor-x { transform: scale(var(--icon)); }
+.cross-cursor[data-snap="plus"] .cross-cursor-x { transform: scale(var(--icon)) rotate(45deg); }
+.cross-cursor[data-snap="next"] .cross-cursor-x,
+.cross-cursor[data-snap="prev"] .cross-cursor-x { transform: scale(0) rotate(90deg); }
+.cross-cursor[data-snap="next"] .cross-cursor-arrow { transform: scale(1.4); }
+.cross-cursor[data-snap="prev"] .cross-cursor-arrow { transform: scale(1.4) rotate(180deg); }
+/* One pointer at a time: the disc stands in for the arrow pointer. */
+.x-snapped [data-cursor^="snap-"] { cursor: none; }
+
+/* A card on the Collection of websites page is a link too (lib/cardRing.js). */
+:root:has([data-card-ring][data-hit]) .cross-cursor .cross-cursor-x { transform: scale(0) rotate(90deg); }
+
+/* Over other links, buttons and the project lists, the X spins away (the lists have
    HoverReel's card and pill instead). */
-.cross-cursor.is-hidden svg { transform: scale(0) rotate(90deg); }
+.cross-cursor.is-hidden .cross-cursor-x { transform: scale(0) rotate(90deg); }
 
 @media (pointer: coarse), (hover: none) {
   .cross-cursor { display: none; }

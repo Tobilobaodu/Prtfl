@@ -1,0 +1,350 @@
+diff --git a/web-next/app/globals.css b/web-next/app/globals.css
+index 3969aa3..33809cd 100644
+--- a/web-next/app/globals.css
++++ b/web-next/app/globals.css
+@@ -62,6 +62,7 @@
+  *   - the intro loader's sideways wipe reveal (a clip-path edge; nothing moves)
+  *   - the HoverReel scale reveal and reel roll (contained in a ~389px box)
+  *   - row title/meta opacity fades (no movement at all)
++ *   - the cross cursor snapping open on icon buttons (contained in the button)
+  *   - the nav's hide-on-scroll slide (the nav bar only, not the page)
+  *   - TOC anchor scrolling (a discrete move the visitor asked for)
+  *
+@@ -407,28 +408,63 @@ button {
+ 
+ .cross-cursor {
+   position: fixed;
+-  top: 0;
+-  left: 0;
++  inset: 0 auto auto 0;
+   /* Above the nav (100), the menu and the contact panel. */
+   z-index: 9999;
+   width: 14px;
+   height: 14px;
++  /* It becomes a popover inside the lightbox; these undo the browser's popover
++     box so it looks the same there. */
++  margin: 0;
++  padding: 0;
++  border: 0;
++  background: none;
++  overflow: visible;
++  color: var(--orange);
+   pointer-events: none;
+   opacity: 0;
+   transition: opacity 0.2s;
+   will-change: transform;
+ }
+ .x-out .cross-cursor { opacity: 1; }
++.cross-cursor-disc {
++  position: absolute;
++  top: 50%;
++  left: 50%;
++  width: var(--disc, 40px);
++  height: var(--disc, 40px);
++  border-radius: 50%;
++  background: var(--orange);
++  /* CrossCursor.js springs this open. */
++  transform: translate(-50%, -50%) scale(0);
++}
+ .cross-cursor svg {
++  position: absolute;
++  inset: 0;
+   display: block;
+   width: 100%;
+   height: 100%;
+   overflow: visible;
+-  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+-}
+-/* Over links, buttons and the project lists, the X spins away (the lists have
++  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), color 0.15s;
++}
++.cross-cursor .cross-cursor-arrow { transform: scale(0); }
++
++/* Snapped to an icon button (data-cursor="snap-*"): the icon stays well inside
++   the disc. The X at rest is the close icon; turned 45 degrees it is the plus. */
++.cross-cursor[data-snap] svg { color: #fff; }
++.cross-cursor[data-snap] { --icon: 1.2; }
++.cross-cursor[data-snap="close"] .cross-cursor-x { transform: scale(var(--icon)); }
++.cross-cursor[data-snap="plus"] .cross-cursor-x { transform: scale(var(--icon)) rotate(45deg); }
++.cross-cursor[data-snap="next"] .cross-cursor-x,
++.cross-cursor[data-snap="prev"] .cross-cursor-x { transform: scale(0) rotate(90deg); }
++.cross-cursor[data-snap="next"] .cross-cursor-arrow { transform: scale(1.4); }
++.cross-cursor[data-snap="prev"] .cross-cursor-arrow { transform: scale(1.4) rotate(180deg); }
++/* One pointer at a time: the disc stands in for the arrow pointer. */
++.x-snapped [data-cursor^="snap-"] { cursor: none; }
++
++/* Over other links, buttons and the project lists, the X spins away (the lists have
+    HoverReel's card and pill instead). */
+-.cross-cursor.is-hidden svg { transform: scale(0) rotate(90deg); }
++.cross-cursor.is-hidden .cross-cursor-x { transform: scale(0) rotate(90deg); }
+ 
+ @media (pointer: coarse), (hover: none) {
+   .cross-cursor { display: none; }
+diff --git a/web-next/components/CaseStudyContent.js b/web-next/components/CaseStudyContent.js
+index ad10187..7b2d547 100644
+--- a/web-next/components/CaseStudyContent.js
++++ b/web-next/components/CaseStudyContent.js
+@@ -410,7 +410,7 @@ export const SliderComponent = ({ slides }) => {
+         />
+       )}
+       <div className="slider-controls-bar">
+-        <button onClick={prev} disabled={isFirst} aria-label="Previous slide" className="slider-arrow-btn">
++        <button onClick={prev} disabled={isFirst} data-cursor="snap-prev" aria-label="Previous slide" className="slider-arrow-btn">
+           <img src={isFirst ? LeftDisabled : LeftActive} alt="Previous slide" width="25" height="25" />
+         </button>
+         <div className="slider-dots" role="tablist">
+@@ -425,7 +425,7 @@ export const SliderComponent = ({ slides }) => {
+             />
+           ))}
+         </div>
+-        <button onClick={next} disabled={isLast} aria-label="Next slide" className="slider-arrow-btn">
++        <button onClick={next} disabled={isLast} data-cursor="snap-next" aria-label="Next slide" className="slider-arrow-btn">
+           <img src={isLast ? RightDisabled : RightActive} alt="Next slide" width="25" height="25" />
+         </button>
+       </div>
+diff --git a/web-next/components/ContactPanel.js b/web-next/components/ContactPanel.js
+index 086d05b..15ae755 100644
+--- a/web-next/components/ContactPanel.js
++++ b/web-next/components/ContactPanel.js
+@@ -197,6 +197,7 @@ const ContactPanel = ({ open, onClose }) => {
+           type="button"
+           className={styles.close}
+           onClick={onClose}
++          data-cursor="snap-close"
+           aria-label="Close"
+         >
+           <img src="/svg/close_circle.svg" width={24} height={24} alt="" />
+diff --git a/web-next/components/CrossCursor.js b/web-next/components/CrossCursor.js
+index 6cceabd..40a9e1b 100644
+--- a/web-next/components/CrossCursor.js
++++ b/web-next/components/CrossCursor.js
+@@ -13,9 +13,25 @@ const MAX_FRAME = 0.1
+ // Close enough to home to hand back to the logo's own X.
+ const HOME_EPSILON = 0.5
+ 
+-// The X is only ever dragged: it has no hover state. Over anything clickable,
+-// and over the project lists (which have their own follower, HoverReel's card
+-// and "View" pill), it steps aside instead.
++// Icon buttons opt in with data-cursor="snap-close", "snap-plus", "snap-prev" or
++// "snap-next". The X jumps to the button's centre and springs open into a disc
++// carrying that icon. The disc covers the button, so it draws the icon itself:
++// the X is the close icon, turned 45 degrees it is the menu's plus, and the
++// arrows are a chevron.
++const SNAP = '[data-cursor^="snap-"]'
++// Quicker than LAMBDA, so the X reads as caught rather than drifting in.
++const SNAP_LAMBDA = 16
++// How far the disc leans from the button's centre towards the pointer.
++const SNAP_LEAN = 0.18
++// The disc's opening spring. Low damping lets it overshoot once and settle.
++const SPRING = 260
++const DAMPING = 15
++// Disc size: 44px buttons get 60px. 24px ones get 40px, which stays
++// clear of the dots beside the slider arrows.
++const discSize = (button) => Math.min(84, Math.max(40, Math.round(button * 1.36)))
++
++// Over anything else clickable, and over the project lists (which have their
++// own follower, HoverReel's card and "View" pill), the X steps aside instead.
+ const HIDE = 'a, button, [role="button"], label, summary, select, input, textarea, .projects-list, [data-cursor="hide"]'
+ 
+ const X_PATHS = (
+@@ -33,18 +49,24 @@ const X_PATHS = (
+  * logo, inside an iframe, or off the window, it flies back and the logo's own
+  * X takes over again.
+  *
++ * Over an icon button marked with data-cursor="snap-*" it snaps to the button
++ * and opens into a disc (see SNAP above).
++ *
+  * Fine pointers only: on touch there is no cursor to follow, so it never
+  * mounts its listeners and the CSS keeps it hidden.
+  *
+  * Under prefers-reduced-motion it follows 1:1 with no lag, per the motion
+- * policy in globals.css (motion locked to the pointer stays).
++ * policy in globals.css (motion locked to the pointer stays). The snap keeps its
++ * easing and spring there, because both stay within the button.
+  */
+ export default function CrossCursor() {
+   const ref = useRef(null)
++  const discRef = useRef(null)
+ 
+   useEffect(() => {
+     const el = ref.current
+-    if (!el || !window.matchMedia('(pointer: fine)').matches) return
++    const disc = discRef.current
++    if (!el || !disc || !window.matchMedia('(pointer: fine)').matches) return
+     const homeX = document.querySelector('.logo .logo-x')
+     if (!homeX) return
+ 
+@@ -60,8 +82,41 @@ export default function CrossCursor() {
+     let target = homePoint()
+     const pos = { ...target }
+     let last = null
++    let button = null
++    let open = 0
++    let openSpeed = 0
++
++    const setButton = (next) => {
++      if (next === button) return
++      button = next
++      root.classList.toggle('x-snapped', !!button)
++      if (!button) delete el.dataset.snap
++    }
++
++    // The button can go away under a still pointer: a close button unmounts its
++    // dialog, and the last slide disables its arrow.
++    const canSnap = (b) => {
++      if (!b.isConnected || b.disabled) return false
++      const { visibility, pointerEvents } = getComputedStyle(b)
++      return visibility === 'visible' && pointerEvents !== 'none'
++    }
++
++    // A modal <dialog> (the image lightbox) paints above every z-index, so the X
++    // joins it in the top layer as a popover, and leaves again with the pointer.
++    const setLayer = (inDialog) => {
++      if (!el.showPopover || inDialog === el.hasAttribute('popover')) return
++      if (inDialog) {
++        el.setAttribute('popover', 'manual')
++        el.showPopover()
++      } else {
++        el.removeAttribute('popover')
++      }
++    }
+ 
+-    const goHome = () => { out = false }
++    const goHome = () => {
++      out = false
++      setButton(null)
++    }
+ 
+     const onMove = (e) => {
+       if (e.target.closest?.('.logo')) { goHome(); return }
+@@ -71,7 +126,10 @@ export default function CrossCursor() {
+     }
+ 
+     const onOver = (e) => {
+-      el.classList.toggle('is-hidden', !!e.target.closest?.(HIDE))
++      const snap = e.target.closest?.(SNAP)
++      setLayer(!!e.target.closest?.('dialog[open]'))
++      setButton(snap && canSnap(snap) ? snap : null)
++      el.classList.toggle('is-hidden', !button && !!e.target.closest?.(HIDE))
+     }
+ 
+     // relatedTarget is null when the pointer leaves the window or moves into
+@@ -86,17 +144,39 @@ export default function CrossCursor() {
+       const dt = last === null ? 0 : Math.min(MAX_FRAME, (time - last) / 1000)
+       last = time
+ 
+-      const goal = out ? target : homePoint()
+-      if (reduce.matches) {
++      if (button && !canSnap(button)) setButton(null)
++
++      let goal = out ? target : homePoint()
++      if (button) {
++        const r = button.getBoundingClientRect()
++        const x = r.left + r.width / 2
++        const y = r.top + r.height / 2
++        goal = { x: x + (target.x - x) * SNAP_LEAN, y: y + (target.y - y) * SNAP_LEAN }
++        // Read every frame: the menu button turns from plus to close in place.
++        const icon = button.dataset.cursor.slice('snap-'.length)
++        if (el.dataset.snap !== icon) {
++          el.dataset.snap = icon
++          el.style.setProperty('--disc', `${discSize(button.offsetWidth)}px`)
++        }
++      }
++
++      if (reduce.matches && !button) {
+         pos.x = goal.x
+         pos.y = goal.y
+       } else {
+-        const k = 1 - Math.exp(-LAMBDA * dt)
++        const k = 1 - Math.exp(-(button ? SNAP_LAMBDA : LAMBDA) * dt)
+         pos.x += (goal.x - pos.x) * k
+         pos.y += (goal.y - pos.y) * k
+       }
+       el.style.transform = `translate(${pos.x.toFixed(2)}px, ${pos.y.toFixed(2)}px) translate(-50%, -50%)`
+ 
++      // Four steps a frame keep the spring steady when frames are slow.
++      for (let i = 0; i < 4; i++) {
++        openSpeed += (((button ? 1 : 0) - open) * SPRING - openSpeed * DAMPING) * (dt / 4)
++        open += openSpeed * (dt / 4)
++      }
++      disc.style.transform = `translate(-50%, -50%) scale(${Math.max(0, open).toFixed(3)})`
++
+       if (!out && Math.hypot(goal.x - pos.x, goal.y - pos.y) < HOME_EPSILON) {
+         root.classList.remove('x-out')
+       }
+@@ -107,15 +187,19 @@ export default function CrossCursor() {
+       window.removeEventListener('mousemove', onMove)
+       document.removeEventListener('mouseover', onOver)
+       document.removeEventListener('mouseout', onOut)
+-      root.classList.remove('x-out')
++      root.classList.remove('x-out', 'x-snapped')
+     }
+   }, [])
+ 
+   return (
+     <div ref={ref} className="cross-cursor" aria-hidden="true">
+-      <svg viewBox="20 0.5 20 20" fill="#EE550E" xmlns="http://www.w3.org/2000/svg">
++      <span ref={discRef} className="cross-cursor-disc" />
++      <svg className="cross-cursor-x" viewBox="20 0.5 20 20" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+         {X_PATHS}
+       </svg>
++      <svg className="cross-cursor-arrow" viewBox="0 0 22 22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" xmlns="http://www.w3.org/2000/svg">
++        <path d="M8 4l7 7-7 7" />
++      </svg>
+     </div>
+   )
+ }
+diff --git a/web-next/components/Layout.js b/web-next/components/Layout.js
+index 6e3c9f7..d6f3b92 100644
+--- a/web-next/components/Layout.js
++++ b/web-next/components/Layout.js
+@@ -146,6 +146,7 @@ const Layout = ({ children, footer = false }) => {
+             setContactOpen(false)
+             setMenuOpen(!menuOpen)
+           }}
++          data-cursor={menuOpen ? 'snap-close' : 'snap-plus'}
+           aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+           aria-expanded={menuOpen}
+           aria-controls="primary-menu"
+diff --git a/web-next/components/LockedProjectModal.js b/web-next/components/LockedProjectModal.js
+index 4956871..3db28ff 100644
+--- a/web-next/components/LockedProjectModal.js
++++ b/web-next/components/LockedProjectModal.js
+@@ -141,7 +141,7 @@ const LockedProjectModal = ({ isOpen, onClose, projectSlug, onPasswordCorrect, p
+         aria-modal="true"
+         aria-labelledby="locked-project-title"
+       >
+-        <button className={styles.close} onClick={onClose} type="button" aria-label="Close dialog">
++        <button className={styles.close} onClick={onClose} type="button" data-cursor="snap-close" aria-label="Close dialog">
+           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+             <rect width="24" height="24" rx="12" fill="#ECF0F1" />
+             <path d="M17.5563 7.75736L13.3137 12L17.5563 16.2426L16.1421 17.6569L11.8995 13.4142L7.65685 17.6569L6.24264 16.2426L10.4853 12L6.24264 7.75736L7.65685 6.34315L11.8995 10.5858L16.1421 6.34315L17.5563 7.75736Z" fill="#EE550E" />
+diff --git a/web-next/components/case-study/ImageLightbox.js b/web-next/components/case-study/ImageLightbox.js
+index f2e703f..8f2caaf 100644
+--- a/web-next/components/case-study/ImageLightbox.js
++++ b/web-next/components/case-study/ImageLightbox.js
+@@ -92,7 +92,7 @@ const ImageLightbox = ({ images = [], index, onClose, onIndexChange }) => {
+         </div>
+       )}
+ 
+-      <button type="button" className={styles.close} onClick={onClose} aria-label="Close">
++      <button type="button" className={styles.close} onClick={onClose} data-cursor="snap-close" aria-label="Close">
+         <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+           <path d="M4 4l12 12M16 4L4 16" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+         </svg>
+@@ -104,6 +104,7 @@ const ImageLightbox = ({ images = [], index, onClose, onIndexChange }) => {
+             type="button"
+             className={`${styles.nav} ${styles.prev}`}
+             onClick={() => step(-1)}
++            data-cursor="snap-prev"
+             aria-label="Previous image"
+           >
+             <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">
+@@ -114,6 +115,7 @@ const ImageLightbox = ({ images = [], index, onClose, onIndexChange }) => {
+             type="button"
+             className={`${styles.nav} ${styles.next}`}
+             onClick={() => step(1)}
++            data-cursor="snap-next"
+             aria-label="Next image"
+           >
+             <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">

@@ -42,6 +42,7 @@ import spacer from './spacer'
 import tagBlock from './tagBlock'
 import textBlock from './textBlock'
 import videoComponent from './videoComponent'
+import websiteCollection from './websiteCollection'
 
 // Page components (the case study's `components` array) get a "Hide on site"
 // switch via hideable(); see hideable.ts.
@@ -79,6 +80,7 @@ export const schemaTypes = [
   photography,
   project,
   projectOrder,
+  websiteCollection,
   hideable(pullQuote),
   hideable(sectionDivider),
   hideable(sectionTitleBlock),

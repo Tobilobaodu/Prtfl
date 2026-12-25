@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gallery movement demo</title>
+<meta name="claude:search" content="An interactive motion prototype. Fly through a small 3D poster gallery with arrow keys and mouse drag, and switch five movement fixes on or off to compare before and after. Also shows an orange X cursor that snaps open on buttons, and a carousel that leans as it moves. Off-white and near-black with orange.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f9f9f8,#1d1c1c);--ink:light-dark(#1d1c1c,#f9f9f8);--soft:light-dark(#62605e,#b4b1ae);--line:light-dark(#d8d6d3,#454242);--or:#ee550e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,p{margin:0}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.05;letter-spacing:-.025em}
+h2{font-size:clamp(26px,3.4vw,36px);line-height:1.08;letter-spacing:-.025em}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--or);outline-offset:3px}
+.wrap{max-width:1320px;margin:auto;padding-inline:max(16px,3vw)}
+header{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:center;padding-block:22px}
+header h1{flex:1 1 300px}
+.logo{display:block;flex:none;padding:8px 0}
+.logo .solid{transition:opacity .15s}.logo .ghost{opacity:0;transition:opacity .3s}
+.out .logo .solid{opacity:0}.out .logo .ghost{opacity:1}
+
+.seg{display:inline-flex;border:1px solid var(--ink);border-radius:99px;padding:3px}
+.seg button{min-height:44px;padding:0 18px;border-radius:99px;font-weight:500}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+
+.lab{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:0 28px}
+#stage{position:relative;height:clamp(400px,70vh,680px);background:#cfccc7;color:#1d1c1c;overflow:hidden;border-radius:6px;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+#stage canvas{display:block;position:absolute;inset:0;width:100%;height:100%}
+#read{position:absolute;left:16px;top:14px;font-size:14px;font-weight:500;font-variant-numeric:tabular-nums}
+#reset{position:absolute;right:16px;top:4px;min-height:44px;font-size:14px;font-weight:500;text-decoration:underline;text-underline-offset:3px}
+.mag{position:absolute;z-index:60;width:72px;height:72px;display:grid;place-items:center;border-radius:50%}
+.mag svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:1.6;transition:opacity .15s}
+#stage .mag{opacity:0;pointer-events:none;visibility:hidden;transition:opacity .4s}
+#stage.view .mag{opacity:1;pointer-events:auto;visibility:visible}
+#stage.view #reset{display:none}
+#prev{left:8px;top:calc(50% - 36px)}#next{right:8px;top:calc(50% - 36px)}#close{right:8px;top:4px}
+.mag.on{color:#fff}.mag.on.x svg{opacity:0}
+.one .mag.on{cursor:none}
+#hint{position:absolute;left:50%;bottom:14px;translate:-50% 0;display:flex;align-items:center;gap:14px;background:#f9f9f8;border-radius:8px;padding:6px 16px 6px 6px;font-size:14px;line-height:1.3;max-width:calc(100% - 20px);transition:opacity .3s}
+#hint.gone{opacity:0;visibility:hidden}
+#keys{display:flex;gap:4px;flex:none}
+#keys button{width:44px;height:44px;border-radius:5px;background:#e6e4e0;font-size:17px;touch-action:none}
+#keys button.down{background:var(--or);color:#fff}
+#keys button:disabled{opacity:.3;cursor:default}
+
+.fix{display:flex;flex-direction:column;border-top:1px solid var(--line)}
+.fix label{display:grid;grid-template-columns:44px minmax(0,1fr);gap:0 12px;padding:12px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.fix b{font-weight:700;line-height:1.3}
+.fix span{grid-column:2;font-size:14px;line-height:1.4;color:var(--soft)}
+input[type=checkbox]{appearance:none;width:40px;height:24px;margin:0;border-radius:99px;border:1px solid var(--soft);position:relative;cursor:pointer;grid-row:span 2}
+input[type=checkbox]::after{content:'';position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:var(--soft);transition:translate .2s}
+input[type=checkbox]:checked{background:var(--or);border-color:var(--or)}
+input[type=checkbox]:checked::after{translate:16px 0;background:#fff}
+.test{display:flex;flex-wrap:wrap;gap:6px 24px;padding:14px 0 0;font-size:15px}
+.test label{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}
+
+.cursor{background:#1d1c1c;color:#f9f9f8;margin-top:clamp(40px,6vw,80px)}
+.cursor .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:32px 48px;align-items:center;padding-block:clamp(40px,6vw,84px)}
+.cursor p,.lean p{max-width:56ch;margin:14px 0 22px}
+.cursor .seg{border-color:#f9f9f8}.cursor .seg button[aria-pressed=true]{background:#f9f9f8;color:#1d1c1c}
+.pads{display:flex;justify-content:space-around;align-items:center;min-height:240px}
+.pads .mag{position:relative;width:96px;height:96px}.pads .mag svg{width:44px;height:44px}
+.touch{display:none}
+
+.lean{padding-block:clamp(40px,6vw,84px)}
+.top{display:flex;flex-wrap:wrap;gap:8px 40px;align-items:end;justify-content:space-between}
+.amt{display:flex;align-items:center;gap:12px;min-height:44px;margin-bottom:22px;font-weight:500;font-variant-numeric:tabular-nums}
+input[type=range]{width:170px;height:44px;accent-color:var(--or)}
+#car{display:flex;gap:28px;overflow-x:auto;padding:34px max(16px,3vw,calc((100vw - 1320px)/2 + 3vw));scrollbar-width:none;cursor:grab;user-select:none;-webkit-user-select:none}
+#car.drag{cursor:grabbing}
+#car canvas{flex:none;display:block;width:clamp(190px,24vw,290px);aspect-ratio:5/7;box-shadow:0 14px 24px -10px #0006;will-change:transform}
+.steps{display:flex;gap:8px}
+.steps .mag{position:relative}
+
+#cur{position:fixed;left:0;top:0;width:0;height:0;z-index:50;pointer-events:none;opacity:0;transition:opacity .2s}
+.out #cur{opacity:1}
+#disc{position:absolute;width:84px;height:84px;left:-42px;top:-42px;border-radius:50%;background:var(--or);transform:scale(0)}
+#ex{position:absolute;width:14px;height:14px;left:-7px;top:-7px;overflow:visible;fill:var(--or)}
+@media(pointer:coarse),(hover:none){#cur{display:none}.touch{display:block}}
+@media(max-width:1000px){.lab{grid-template-columns:minmax(0,1fr)}#stage{height:clamp(380px,58vh,560px)}.fix{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px;margin-top:16px}}
+@media(max-width:640px){.fix,.cursor .wrap{grid-template-columns:minmax(0,1fr)}#hint{flex-direction:column;gap:6px;padding:6px 12px 8px;font-size:13px;text-align:center;width:max-content}#say{max-width:230px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <span class="logo"><svg width="69" height="21" viewBox="0 0 69 21" fill="#EE550E" role="img" aria-label="TOXXI logo">
+      <path d="M4.97874 1.0038H10.0213V20H4.97874V1.0038Z"/><path d="M0 6.20068V1H15V6.20068H0Z"/>
+      <g class="ghost" fill="none" stroke="#EE550E" stroke-opacity=".5" stroke-width=".8" stroke-dasharray="1.5 1.5"><path d="M20.5423 5.08242L24.7244 1L40 15.9116L35.8179 19.994L20.5423 5.08242Z"/><path d="M35.2756 1.00598L39.4577 5.0884L24.1821 20L20 15.9176L35.2756 1.00598Z"/></g>
+      <g class="solid"><path d="M20.5423 5.08242L24.7244 1L40 15.9116L35.8179 19.994L20.5423 5.08242Z"/><path d="M35.2756 1.00598L39.4577 5.0884L24.1821 20L20 15.9176L35.2756 1.00598Z"/></g>
+      <path d="M45.0396 3.82042L48.7724 0L59 10.4678L55.2672 14.2882L45.0396 3.82042Z"/><path d="M55.2276 6.71177L58.9604 10.5322L48.7328 21L45 17.1796L55.2276 6.71177Z"/><path d="M64 1H69V20H64V1Z"/></svg></span>
+    <h1>Fly it both ways</h1>
+    <div class="seg" id="preset"><button id="p-orig" aria-pressed="false">Original</button><button id="p-fix" aria-pressed="true">Fixed</button></div>
+  </header>
+
+  <div class="lab">
+    <div>
+      <div id="stage" tabindex="0" role="application" aria-label="Poster gallery. Arrow keys fly, drag looks around, Enter views the nearest poster.">
+        <div id="read" aria-hidden="true"></div>
+        <button id="reset">Back to start</button>
+        <button class="mag" id="prev" aria-label="Previous poster"><svg viewBox="0 0 30 30"><path d="M20 3 8 15l12 12"/></svg></button>
+        <button class="mag" id="next" aria-label="Next poster"><svg viewBox="0 0 30 30"><path d="m10 3 12 12-12 12"/></svg></button>
+        <button class="mag x" id="close" aria-label="Back to gallery"><svg viewBox="0 0 30 30"><path d="m4 4 22 22M26 4 4 26"/></svg></button>
+        <div id="hint"><div id="keys"><button data-k="ArrowLeft" aria-label="Left">←</button><button data-k="ArrowUp" aria-label="Forward">↑</button><button data-k="ArrowDown" aria-label="Back">↓</button><button data-k="ArrowRight" aria-label="Right">→</button></div><span id="say"></span></div>
+      </div>
+      <div class="test">
+        <label><input type="checkbox" id="slow">Pretend this is a slow computer (20 frames a second)</label>
+        <label><input type="checkbox" id="calm">Preview the reduced-motion setting</label>
+      </div>
+    </div>
+    <div class="fix" id="fix"></div>
+  </div>
+</div>
+
+<section class="cursor"><div class="wrap">
+  <div>
+    <h2>Your X, snapping open on buttons</h2>
+    <p>Move across the three buttons. The X jumps to the centre, springs open and leans towards your pointer. On a close button, it becomes the close icon.</p>
+    <div class="seg" id="cmode"><button id="c-now" aria-pressed="false">Now: steps aside</button><button id="c-new" aria-pressed="true">Suggested: snaps</button></div>
+    <p class="touch">This part needs a mouse. On touch screens, the X stays in the logo.</p>
+  </div>
+  <div class="pads">
+    <button class="mag" aria-label="Sample previous button"><svg viewBox="0 0 30 30"><path d="M20 3 8 15l12 12"/></svg></button>
+    <button class="mag x" aria-label="Sample close button"><svg viewBox="0 0 30 30"><path d="m4 4 22 22M26 4 4 26"/></svg></button>
+    <button class="mag" aria-label="Sample next button"><svg viewBox="0 0 30 30"><path d="m10 3 12 12-12 12"/></svg></button>
+  </div>
+</div></section>
+
+<section class="lean">
+  <div class="wrap top">
+    <div><h2>A carousel that leans as it moves</h2><p>Drag it, scroll it or use the buttons. Cards tilt with speed and settle upright when they stop.</p></div>
+    <div><label class="amt">Most lean <input type="range" id="amt" min="0" max="12" value="4"><output id="amtv">4°</output></label></div>
+  </div>
+  <div id="car" tabindex="0" role="region" aria-label="Sample poster carousel"></div>
+  <div class="wrap steps">
+    <button class="mag" id="cprev" aria-label="Previous card"><svg viewBox="0 0 30 30"><path d="M20 3 8 15l12 12"/></svg></button>
+    <button class="mag" id="cnext" aria-label="Next card"><svg viewBox="0 0 30 30"><path d="m10 3 12 12-12 12"/></svg></button>
+  </div>
+</section>
+
+<div id="cur" aria-hidden="true"><div id="disc"></div><svg id="ex" viewBox="20 0.5 20 20"><path d="M20.5423 5.08242L24.7244 1L40 15.9116L35.8179 19.994L20.5423 5.08242Z"/><path d="M35.2756 1.00598L39.4577 5.0884L24.1821 20L20 15.9176L35.2756 1.00598Z"/></svg></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i), root=document.documentElement, clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+// Share of the gap closed in dt seconds, given the share closed per 60Hz frame.
+const ease=(perFrame,dt)=>1-Math.pow(1-perFrame,dt*60);
+
+/* ---------- switches ---------- */
+const FIX=[
+ ['drag','Drag follows your hand','Off: dragging down moves the scene up. On: it moves down with you.'],
+ ['keys','Keys explain themselves','Off: the guide vanishes when you open a poster. On: it updates, and Esc also goes back.'],
+ ['tilt','Gentler tilt','Off: leans up to 25° when you slide. On: up to 5°, and none with reduced motion.'],
+ ['time','Same speed on every computer','Off: slow computers fly slower. Try it with the slow-computer switch.'],
+ ['one','One pointer at a time','Off: the arrow pointer sits on top of the open circle. On: it hides there.']];
+const on={drag:1,keys:1,tilt:1,time:1,one:1};
+$('fix').innerHTML=FIX.map(([k,t,d])=>`<label><input type="checkbox" id="f-${k}" checked><b>${t}</b><span>${d}</span></label>`).join('');
+const press=(a,b,first)=>{$(a).setAttribute('aria-pressed',first);$(b).setAttribute('aria-pressed',!first)};
+function sync(){
+  for(const [k] of FIX)on[k]=$('f-'+k).checked;
+  const n=FIX.filter(([k])=>on[k]).length;
+  $('p-orig').setAttribute('aria-pressed',n===0);$('p-fix').setAttribute('aria-pressed',n===5);
+  root.classList.toggle('one',on.one&&snap);hint();
+}
+let snap=true, view=-1;
+const setAll=v=>{for(const [k] of FIX)$('f-'+k).checked=v;sync()};
+$('p-orig').onclick=()=>setAll(false);$('p-fix').onclick=()=>setAll(true);$('fix').onchange=sync;
+$('c-now').onclick=()=>{snap=false;press('c-now','c-new',true);sync()};
+$('c-new').onclick=()=>{snap=true;press('c-now','c-new',false);sync()};
+// This page exists to show movement, so it plays even when the system asks for less. The switch previews the calmer version.
+const calm=()=>$('calm').checked;
+function hint(){
+  const v=view>=0;
+  $('hint').classList.toggle('gone',v&&!on.keys);
+  $('say').textContent=v?'Left and right change poster. Down or Esc goes back.':'Fly with arrows or WASD. Drag to look, click a poster to view.';
+  $('keys').children[1].disabled=v;
+}
+
+/* ---------- posters, made from the logo's shapes ---------- */
+const C=['#f9f9f8','#1d1c1c','#ee550e','#fbbf24','#a3a3a3'], KIND=12;
+function poster(i){
+  const c=document.createElement('canvas'),g=c.getContext('2d');c.width=500;c.height=700;
+  const [b,f,h]=[[0,2,1],[1,0,2],[2,1,0],[3,1,2],[0,1,3],[4,1,0]][i%6].map(n=>C[n]);
+  const bar=(x,y,w,l,r,col)=>{g.save();g.translate(x,y);g.rotate(r*Math.PI/180);g.fillStyle=col;g.fillRect(-l/2,-w/2,l,w);g.restore()};
+  const disc=(x,y,r,col,s=0,e=7)=>{g.beginPath();g.moveTo(x,y);g.arc(x,y,r,s,e);g.fillStyle=col;g.fill()};
+  g.fillStyle=b;g.fillRect(0,0,500,700);
+  const P=Math.PI;
+  [()=>{bar(250,350,120,760,45,f);bar(250,350,120,760,-45,f);disc(250,350,70,h)},
+   ()=>{bar(250,130,130,500,0,f);bar(250,420,130,560,90,f);disc(400,560,64,h)},
+   ()=>{for(let k=0;k<5;k++)bar(250,90+k*130,64,900,-24,k===2?h:f)},
+   ()=>{disc(250,700,430,f);disc(250,700,300,h);disc(250,700,170,b)},
+   ()=>{bar(130,350,110,700,90,f);bar(330,240,80,420,45,h);bar(330,240,80,420,-45,h)},
+   ()=>{disc(0,0,360,f);disc(500,700,360,h);bar(250,350,36,900,-54,b)},
+   ()=>{for(let y=0;y<4;y++)for(let x=0;x<3;x++)disc(83+x*167,88+y*175,66,(x+y)%3?f:h)},
+   ()=>{disc(250,350,210,f,0,P);disc(250,350,210,h,P,2*P)},
+   ()=>{for(let y=0;y<3;y++){bar(250,120+y*230,56,230,45,y===1?h:f);bar(250,120+y*230,56,230,-45,y===1?h:f)}},
+   ()=>{disc(250,230,170,h);bar(250,520,46,500,0,f);bar(250,600,46,500,0,f);bar(250,680,46,500,0,f)},
+   ()=>{bar(250,350,240,1000,-54,f);bar(250,350,60,1000,-54,h)},
+   ()=>{disc(0,350,250,f);disc(500,350,250,f);disc(250,350,60,h)}][i]();
+  return c;
+}
+const art=Array.from({length:KIND},(_,i)=>poster(i));
+
+/* ---------- gallery ---------- */
+const stage=$('stage'),N=48,R=34,STEP=2*Math.PI/N,keys={};
+let ren=null;
+try{ren=new THREE.WebGLRenderer({antialias:true})}catch(e){$('say').textContent='The gallery needs WebGL, which this browser has turned off.'}
+if(ren){
+  const T=THREE,scene=new T.Scene(),cam=new T.PerspectiveCamera(50,1,.1,120),mat=(o)=>new T.MeshBasicMaterial(o);
+  ren.setPixelRatio(Math.min(devicePixelRatio,2));stage.prepend(ren.domElement);
+  const tex=c=>{const t=new T.CanvasTexture(c);t.anisotropy=8;return t};
+  const grad=(w,h,fn)=>{const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'));return tex(c)};
+  const wall=grad(4,256,g=>{const l=g.createLinearGradient(0,0,0,256);l.addColorStop(0,'#aaa69f');l.addColorStop(.45,'#e4e2de');l.addColorStop(1,'#c2beb8');g.fillStyle=l;g.fillRect(0,0,4,256)});
+  const w=new T.Mesh(new T.CylinderGeometry(R+.3,R+.3,11,96,1,true),mat({map:wall,side:T.BackSide}));w.position.y=4;scene.add(w);
+  const fl=new T.Mesh(new T.CircleGeometry(R+.3,96),mat({color:0x8e8a84}));fl.rotation.x=-Math.PI/2;fl.position.y=-1.5;scene.add(fl);
+  const ce=new T.Mesh(new T.CircleGeometry(R+.3,96),mat({color:0xaaa69f}));ce.rotation.x=Math.PI/2;ce.position.y=9.5;scene.add(ce);
+  const shade=mat({transparent:true,depthWrite:false,map:grad(128,180,g=>{g.filter='blur(9px)';g.fillStyle='rgba(20,18,16,.55)';g.fillRect(22,22,84,136)})});
+  const side=mat({color:0x2b2929}),front=mat({color:0x111010}),pics=art.map(c=>mat({map:tex(c)})),hit=[];
+  const box=new T.BoxGeometry(2.86,3.92,.16),pl=new T.PlaneGeometry(2.6,3.64),sp=new T.PlaneGeometry(4.3,5.6);
+  for(let i=0;i<N;i++){
+    const a=i*STEP,g=new T.Group();g.position.set(R*Math.sin(a),1.9,-R*Math.cos(a));g.rotation.y=-a;
+    const p=new T.Mesh(pl,pics[i*5%KIND]);p.position.z=.09;
+    const s=new T.Mesh(sp,shade);s.position.set(.12,-.3,-.12);
+    const f=new T.Mesh(box,[side,side,side,side,front,front]);f.userData.i=i;g.add(s,f,p);scene.add(g);hit.push(f);
+  }
+  let yaw,pitch,roll,ty,tp,vf,vr;
+  const pos=cam.position,home=()=>{yaw=ty=pitch=tp=roll=vf=vr=0;pos.set(0,1.9,-(R-8.6))};home();
+  $('reset').onclick=home;
+  const eul=new T.Euler(0,0,0,'YXZ'),base=new T.Quaternion(),off=new T.Quaternion();
+  let fly=null,back=null,px=0,py=0,mx=0,my=0;
+  const inOut=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2,out4=t=>1-Math.pow(1-t,5);
+  const quat=(x,y)=>new T.Quaternion().setFromEuler(new T.Euler(x,y,0,'YXZ'));
+  function go(p,q,dur,fn,done){
+    if(calm()){pos.copy(p);base.copy(q);fly=null;done&&done();return}
+    fly={p0:pos.clone(),q0:base.clone(),p,q,dur,fn,done,t:0};
+  }
+  function aim(i,dur,fn){
+    const a=i*STEP,h=2*Math.tan(25*Math.PI/180),d=Math.max(3.92/.6/h,2.86/.66/(h*cam.aspect));
+    go(new T.Vector3((R-d)*Math.sin(a),1.75,-(R-d)*Math.cos(a)),quat(0,-a),dur,fn);
+  }
+  function open(i){
+    if(view>=0||fly)return;
+    back={p:pos.clone(),yaw,pitch};base.copy(cam.quaternion);off.identity();px=py=0;vf=vr=roll=0;
+    view=i;stage.classList.add('view');hint();aim(i,2,out4);
+  }
+  const step=d=>{view=(view+d+N)%N;aim(view,.9,inOut)};
+  function shut(){
+    if(view<0||!back)return;const b=back;back=null;view=-1;stage.classList.remove('view');hint();stage.focus({preventScroll:true});
+    go(b.p,quat(b.pitch,b.yaw),1.6,out4,()=>{yaw=ty=b.yaw;pitch=tp=b.pitch;roll=0});
+  }
+  $('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);$('close').onclick=shut;
+
+  // Keys work while the gallery is hovered or focused, so the page still scrolls elsewhere.
+  let over=false;const ALIAS={KeyW:'ArrowUp',KeyA:'ArrowLeft',KeyS:'ArrowDown',KeyD:'ArrowRight'};
+  const act=k=>{if(k==='ArrowRight')step(1);if(k==='ArrowLeft')step(-1);if(k==='ArrowDown')shut()};
+  const lit=()=>{for(const b of $('keys').children)b.classList.toggle('down',!!keys[b.dataset.k])};
+  addEventListener('keydown',e=>{
+    if(e.ctrlKey||e.metaKey||e.altKey||e.target.matches('input')||!(over||stage.contains(document.activeElement)))return;
+    if(e.code==='Escape'&&on.keys&&view>=0){shut();return}
+    if(e.code==='Enter'&&e.target===stage&&view<0){open(((Math.round(Math.atan2(pos.x,-pos.z)/STEP)%N)+N)%N);return}
+    const k=ALIAS[e.code]||e.code;if(!k.startsWith('Arrow'))return;
+    e.preventDefault();if(view>=0){if(!e.repeat)act(k);return}keys[k]=1;lit();
+  });
+  addEventListener('keyup',e=>{delete keys[ALIAS[e.code]||e.code];lit()});
+  const release=()=>{for(const k in keys)delete keys[k];lit()};addEventListener('blur',release);
+  for(const b of $('keys').children){
+    b.onpointerdown=e=>{if(view<0){keys[b.dataset.k]=1;lit();b.setPointerCapture(e.pointerId)}};
+    b.onpointerup=b.onpointercancel=release;
+    b.onclick=()=>{if(view>=0)act(b.dataset.k)};
+  }
+  // Taking focus on hover lets the keys work straight away when this page sits inside another one.
+  stage.onpointerenter=e=>{over=true;if(e.pointerType==='mouse'&&!document.hasFocus()){window.focus();stage.focus({preventScroll:true})}};stage.onpointerleave=()=>{over=false;mx=my=0};
+
+  const el=ren.domElement,ray=new T.Raycaster(),v2=new T.Vector2();let drag=null;
+  const pick=e=>{const r=el.getBoundingClientRect();v2.set((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2);ray.setFromCamera(v2,cam);const h=ray.intersectObjects(hit)[0];return h?h.object.userData.i:-1};
+  el.onpointerdown=e=>{if(e.button)return;drag={x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY};el.setPointerCapture(e.pointerId)};
+  stage.addEventListener('pointermove',e=>{const r=stage.getBoundingClientRect();mx=(e.clientX-r.left)/r.width*2-1;my=(e.clientY-r.top)/r.height*2-1});
+  el.onpointermove=e=>{
+    if(drag&&view<0&&!fly){
+      ty+=(e.clientX-drag.x)*.003;tp=clamp(tp+(e.clientY-drag.y)*.003*(on.drag?1:-1),-1.38,1.38);
+      drag.x=e.clientX;drag.y=e.clientY;el.style.cursor='grabbing';
+    }else if(!drag)el.style.cursor=view<0?(pick(e)>=0?'pointer':'grab'):'';
+  };
+  el.onpointerup=e=>{if(drag&&Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)<=5&&view<0){const i=pick(e);if(i>=0)open(i)}drag=null;el.style.cursor=''};
+  el.onpointercancel=()=>drag=null;
+
+  const size=()=>{const r=stage.getBoundingClientRect();ren.setSize(r.width,r.height,false);cam.aspect=r.width/r.height;cam.updateProjectionMatrix();if(view>=0)aim(view,.01,inOut)};
+  const ro=new ResizeObserver(size);ro.observe(stage);
+
+  let last=0,shown=0,fps=60,seen=true;const io=new IntersectionObserver(x=>seen=x[0].isIntersecting);io.observe(stage);
+  function frame(now){
+    requestAnimationFrame(frame);
+    const gap=now-last;if(!seen||gap<($('slow').checked?49:15.6))return;last=now;
+    const real=Math.min(gap/1000,.1),dt=on.time?real:1/60; // the original moves one fixed step per frame
+    fps+=(1000/gap-fps)*.1;let speed=0;
+    if(view<0&&!fly){
+      const y0=yaw,f=(keys.ArrowUp?.1:0)-(keys.ArrowDown?.1:0),s=(keys.ArrowRight?.1:0)-(keys.ArrowLeft?.1:0);
+      yaw+=(ty-yaw)*ease(.1,dt);pitch+=(tp-pitch)*ease(.1,dt);
+      vf+=(f-vf)*ease(f?.15:.1,dt);vr+=(s-vr)*ease(s?.15:.1,dt);
+      const n=dt*60,sx=Math.sin(yaw),cx=Math.cos(yaw),x0=pos.x,z0=pos.z;
+      pos.x+=(-sx*vf+cx*vr)*n;pos.z+=(-cx*vf-sx*vr)*n;
+      const r=Math.hypot(pos.x,pos.z),m=R-3;if(r>m){pos.x*=m/r;pos.z*=m/r}
+      speed=Math.hypot(pos.x-x0,pos.z-z0)/real;
+      const lim=Math.PI/5.5,k=on.tilt?(calm()?0:.205):1;
+      const tr=clamp(-(vr/.1)*lim*.75+(yaw-y0)/n*40,-lim,lim)*k;
+      roll+=(tr-roll)*ease(.07,dt);if(on.tilt&&calm())roll=0;
+      eul.set(pitch,yaw,roll);cam.quaternion.setFromEuler(eul);base.copy(cam.quaternion);
+    }else{
+      if(fly){const a=fly;a.t=Math.min(1,a.t+real/a.dur);const e=a.fn(a.t);pos.lerpVectors(a.p0,a.p,e);T.Quaternion.slerp(a.q0,a.q,base,e);if(a.t===1){fly=null;a.done&&a.done()}}
+      const still=view<0||(on.tilt&&calm());
+      px+=((still?0:-mx*.035)-px)*ease(.035,dt);py+=((still?0:-my*.018)-py)*ease(.035,dt);
+      eul.set(py,px,0);off.setFromEuler(eul);cam.quaternion.copy(base).multiply(off);
+    }
+    ren.render(scene,cam);
+    if(now-shown>120){shown=now;$('read').textContent=view>=0?`Poster ${view+1} of ${N}`:`Speed ${speed.toFixed(1)}  ·  Tilt ${Math.abs(roll*180/Math.PI).toFixed(0)}°  ·  ${Math.round(fps)} fps`}
+  }
+  requestAnimationFrame(frame);
+}
+sync();
+
+/* ---------- the X cursor ---------- */
+if(matchMedia('(pointer:fine)').matches){
+  const cur=$('cur'),disc=$('disc'),ex=$('ex'),lx=document.querySelector('.logo .solid');
+  const HIDE='button,a,label,input,#car';
+  const homeAt=()=>{const r=lx.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2}};
+  let out=false,m=homeAt(),p={...m},btn=null,hide=false,s=0,sv=0,g=1,rot=0,last=0;
+  const setBtn=b=>{if(b===btn)return;btn&&btn.classList.remove('on');btn=b;b&&b.classList.add('on')};
+  addEventListener('mousemove',e=>{
+    m={x:e.clientX,y:e.clientY};const t=e.target;out=!t.closest('.logo');if(out)root.classList.add('out');
+    const b=t.closest('.mag');setBtn(snap&&b||null);hide=!btn&&!!t.closest(HIDE);
+  },{passive:true});
+  document.addEventListener('mouseout',e=>{if(!e.relatedTarget){out=false;hide=false;setBtn(null)}});
+  const loop=now=>{
+    requestAnimationFrame(loop);const dt=Math.min((now-last)/1000,.05);last=now;
+    if(btn&&(!snap||getComputedStyle(btn).pointerEvents==='none'))setBtn(null);
+    let goal=out?m:homeAt();
+    if(btn){const r=btn.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;goal={x:x+(m.x-x)*.18,y:y+(m.y-y)*.18}}
+    const k=calm()?1:1-Math.exp(-(btn?16:7.7)*dt);p.x+=(goal.x-p.x)*k;p.y+=(goal.y-p.y)*k;
+    const want=btn?1:0;
+    if(calm()){s=want;sv=0}else for(let i=0;i<4;i++){sv+=((want-s)*260-sv*15)*dt/4;s+=sv*dt/4}
+    const isX=btn&&btn.classList.contains('x'),e=calm()?1:1-Math.exp(-14*dt);
+    g+=((isX?2.1:btn||hide?0:1)-g)*e;rot+=((isX?180:btn||hide?90:0)-rot)*e;
+    cur.style.transform=`translate(${p.x.toFixed(2)}px,${p.y.toFixed(2)}px)`;
+    disc.style.transform=`scale(${Math.max(0,s).toFixed(3)})`;
+    ex.style.transform=`rotate(${rot.toFixed(1)}deg) scale(${g.toFixed(3)})`;ex.style.fill=isX?'#fff':'';
+    if(!out&&Math.hypot(goal.x-p.x,goal.y-p.y)<.5)root.classList.remove('out');
+  };
+  requestAnimationFrame(loop);
+}
+
+/* ---------- carousel ---------- */
+{
+  const car=$('car');car.append(...art);
+  $('amt').oninput=e=>$('amtv').textContent=e.target.value+'°';
+  const mid=()=>car.scrollLeft+car.clientWidth/2,near=()=>art.reduce((b,c,i)=>Math.abs(c.offsetLeft+c.offsetWidth/2-mid())<Math.abs(art[b].offsetLeft+art[b].offsetWidth/2-mid())?i:b,0);
+  // The page glides the row itself: the browser's own snapping restarts whenever a card tilts, which stopped the arrows.
+  let glide=null,touch=false,rest=0;
+  const to=i=>{i=clamp(i,0,KIND-1);const c=art[i],b=clamp(c.offsetLeft+c.offsetWidth/2-car.clientWidth/2,0,car.scrollWidth-car.clientWidth);
+    if(calm()){glide=null;car.scrollLeft=b}else glide={i,a:car.scrollLeft,b,t:0}};
+  const cur=()=>glide?glide.i:near();
+  car.addEventListener('wheel',()=>glide=null,{passive:true});
+  car.addEventListener('touchstart',()=>{touch=true;glide=null},{passive:true});for(const n of ['touchend','touchcancel'])car.addEventListener(n,()=>touch=false);
+  $('cprev').onclick=()=>to(cur()-1);$('cnext').onclick=()=>to(cur()+1);
+  car.onkeydown=e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d){e.preventDefault();to(cur()+d)}};
+  let d=null;
+  car.onpointerdown=e=>{if(e.pointerType==='mouse'&&!e.button){glide=null;d={x:e.clientX,l:car.scrollLeft};car.setPointerCapture(e.pointerId);car.classList.add('drag')}};
+  car.onpointermove=e=>{if(d)car.scrollLeft=d.l-(e.clientX-d.x)};
+  car.onpointerup=car.onpointercancel=()=>{if(!d)return;d=null;to(near());car.classList.remove('drag')};
+  let x=car.scrollLeft,r=0,last=0,set=true;rest=-1;
+  const loop=now=>{
+    requestAnimationFrame(loop);const dt=clamp((now-last)/1000,.001,.05);last=now;
+    let v;
+    if(glide){const g=glide,o=g.p??g.a;g.t=Math.min(1,g.t+dt/.7);g.p=g.a+(g.b-g.a)*(g.t<.5?4*g.t**3:1-Math.pow(-2*g.t+2,3)/2);car.scrollLeft=g.p;v=(g.p-o)/dt;x=car.scrollLeft;rest=-1;if(g.t===1)glide=null}
+    else{v=(car.scrollLeft-x)/dt;x=car.scrollLeft;
+      if(v||d||touch)rest=0;else if(rest>=0&&(rest+=dt)>.15){rest=-1;to(near())}} // once a scroll stops, settle on a card
+    const max=calm()?0:+$('amt').value;r+=(clamp(v/1100,-1,1)*-max-r)*(calm()?1:ease(.1,dt));
+    if(Math.abs(r)<.01){if(set)return;r=0;set=true}else set=false;
+    for(const c of art)c.style.transform=`rotate(${r.toFixed(2)}deg)`;
+  };
+  requestAnimationFrame(loop);
+}
+}
+</script>
+</body>
+</html>

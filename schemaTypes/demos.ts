@@ -37,6 +37,7 @@ export const DEMOS = [
   {title: 'Nedcomoaks: Contact page', value: '/nedcomoaks-demo/contact'},
   {title: 'Sample mobile app (placeholder for the Phone Demo block)', value: '/sample-app-demo'},
   {title: 'Sterling University: Student app (Phone Demo)', value: '/sterling-demo'},
+  {title: 'Glass carousel: Works index motion study', value: '/glass-carousel-demo'},
 ]
 
 /**

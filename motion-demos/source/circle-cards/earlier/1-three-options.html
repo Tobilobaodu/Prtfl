@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Circle card scroll</title>
+<meta name="claude:search" content="An interactive motion prototype: ten project cards arranged in a circle that turns as you scroll, drag or press the arrow keys, bending slightly with speed. Switch between the whole circle, a close-up arc and a 3D ring, and between tall and round cards; a slider sets how far the 3D ring tilts. Full-screen, off-white or near-black, with the current project named in the middle. A circular carousel or card wheel.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f9f9f8,#1d1c1c);--ink:light-dark(#1d1c1c,#f9f9f8);--soft:light-dark(#62605e,#b4b1ae);--or:#ee550e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Inter,system-ui,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--or);outline-offset:3px}
+#stage{position:fixed;inset:0;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+#stage.grab{cursor:grabbing}#stage.hit{cursor:pointer}
+canvas{display:block;width:100%;height:100%}
+#name{position:fixed;left:50%;top:var(--y,50%);translate:-50% -50%;width:var(--w,300px);max-width:88vw;text-align:center;pointer-events:none;transition:top .7s cubic-bezier(.2,.8,.2,1)}
+h1{margin:0;font-size:clamp(22px,var(--fs,3.4vw),44px);line-height:1.05;letter-spacing:-.03em;text-wrap:balance}
+#cat{margin:8px 0 0;font-size:14px;color:var(--soft)}
+.in{animation:in .4s cubic-bezier(.2,.8,.2,1)}
+@keyframes in{from{opacity:0;transform:translateY(10px)}}
+.step{display:flex;justify-content:center;align-items:center;gap:6px;margin-top:8px;font-size:14px;font-variant-numeric:tabular-nums}
+.step button{width:44px;height:44px;border-radius:50%;pointer-events:auto;font-size:20px}
+.step button:hover{background:var(--or);color:#fff}
+.bar{position:fixed;left:max(14px,2vw);right:max(14px,2vw);bottom:14px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;pointer-events:none}
+.seg{display:inline-flex;border:1px solid var(--ink);border-radius:99px;padding:3px;background:var(--bg);pointer-events:auto}
+.seg button{min-height:44px;padding:0 16px;border-radius:99px;font-weight:500;font-size:15px;white-space:nowrap}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#tl{display:flex;align-items:center;gap:10px;min-height:50px;font-weight:500;font-size:15px;pointer-events:auto;font-variant-numeric:tabular-nums}#tl[hidden]{display:none}#tl input{width:140px;height:44px;margin:0;accent-color:var(--or)}#tv{width:2.2em}
+#msg{position:fixed;inset:0;display:grid;place-items:center;padding:24px;text-align:center;pointer-events:none}
+@media(max-width:600px){.bar{justify-content:center}.seg button{padding:0 12px;font-size:14px}}
+@media(prefers-reduced-motion:reduce){.in{animation:none}#name{transition:none}}
+</style>
+</head>
+<body>
+<div id="stage" tabindex="0" role="application" aria-label="Project cards in a circle. Scroll, drag or use the left and right arrow keys to turn it."></div>
+<div id="name" aria-live="polite"><h1 id="ttl">Nedcomoaks</h1><p id="cat">Real estate, website</p>
+  <div class="step"><button id="prev" aria-label="Previous card">←</button><span id="num">1 / 10</span><button id="next" aria-label="Next card">→</button></div></div>
+<div class="bar">
+  <div class="seg" id="view"><button aria-pressed="false">Whole circle</button><button aria-pressed="false">Close up</button><button aria-pressed="true">3D ring</button></div>
+  <label id="tl">Tilt <input type="range" id="tilt" min="0" max="30" value="20"><output id="tv">20°</output></label>
+  <div class="seg" id="shape"><button aria-pressed="true">Tall cards</button><button aria-pressed="false">Round cards</button></div>
+</div>
+<div id="msg"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>const IMGS=/*IMGS*/[];</script>
+<script>
+{
+const $=i=>document.getElementById(i),root=document.documentElement;
+const WORKS=[['Nedcomoaks','Real estate, website'],['Refuel Energy','Energy, website'],['MotoNgen','Automotive, website'],['KRFI Mortgages','Financial services, website'],['Sterling Library','Education, mobile app'],['Motomi','Automotive, website'],['Sterling Portraits','Education, mobile app'],['Nedcomoaks People','Real estate, website'],['Sterling Colour','Education, mobile app'],['Sterling Books','Education, mobile app']];
+const N=WORKS.length,STEP=2*Math.PI/N;
+
+/* Scroll feel, measured from meech213.com. */
+const PUSH=.18;        // speed added per wheel pixel
+const TOP=180;         // top speed
+const KEEP=.92;        // speed kept per 60Hz frame
+const TURN=.00063*1.8; // radians per unit of travel; theirs is .00063, for a ring seen from inside
+const BOW=.18;         // how far a card bends at top speed, as a share of its height
+
+const calm=matchMedia('(prefers-reduced-motion: reduce)');
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),mix=(a,b,t)=>a+(b-a)*t,wrap=a=>a-2*Math.PI*Math.round(a/(2*Math.PI));
+const near=(rate,dt)=>calm.matches?1:1-Math.exp(-rate*dt);
+
+let ren;
+try{ren=new THREE.WebGLRenderer({antialias:true,alpha:true})}catch(e){$('msg').textContent='This demo needs WebGL, which this browser has turned off.'}
+if(ren){
+  const T=THREE,stage=$('stage'),FOV=30,cam=new T.PerspectiveCamera(FOV,1,10,20000),scene=new T.Scene();
+  ren.setPixelRatio(Math.min(devicePixelRatio,2));stage.append(ren.domElement);
+  const bg=new T.Color(),paint=()=>bg.setStyle(getComputedStyle(document.body).backgroundColor);
+  paint();const mo=new MutationObserver(paint);mo.observe(root,{attributes:true,attributeFilter:['data-theme']});
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change',paint);
+
+  const vert=`uniform float bow,arc;uniform vec2 size;varying vec2 u;
+  void main(){u=uv;vec3 p=vec3(position.xy*size,0.);
+    p.y+=sin(uv.x*3.14159)*bow*size.y;                    // bends with speed
+    p.y-=arc*p.x*p.x;                                     // follows the curve of the circle
+    gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}`;
+  const frag=`uniform sampler2D map;uniform vec2 size;uniform float rad,fade;uniform vec3 bg;varying vec2 u;
+  void main(){vec2 q=abs((u-.5)*size)-size*.5+rad;float d=length(max(q,0.))+min(max(q.x,q.y),0.)-rad;
+    float a=1.-smoothstep(-fwidth(d),0.,d);if(a<.01)discard;
+    float s=size.x/size.y,k=600./800.;vec2 t=u-.5;if(s>k)t.y*=k/s;else t.x*=s/k;
+    gl_FragColor=vec4(mix(texture2D(map,t+.5).rgb,bg,fade),a);}`;
+  const geo=new T.PlaneGeometry(1,1,24,24),load=new T.TextureLoader();
+  const cards=IMGS.map((src,i)=>{
+    const map=load.load(src);map.anisotropy=8;
+    const m=new T.Mesh(geo,new T.ShaderMaterial({vertexShader:vert,fragmentShader:frag,transparent:true,side:T.DoubleSide,extensions:{derivatives:true},
+      uniforms:{map:{value:map},size:{value:new T.Vector2(1,1)},bow:{value:0},arc:{value:0},rad:{value:0},fade:{value:0},bg:{value:bg}}}));
+    m.frustumCulled=false;m.userData.i=i;scene.add(m);return m});
+
+  /* Three layouts. One world unit is one pixel; each gives a card's place at angle a from the current one. */
+  let W=1,H=1,view=2,from=2,blend=1,round=0,roundTo=0;
+  const X=new T.Vector3(1,0,0);let TILT=20*Math.PI/180; // how far the 3D ring leans, raising the back
+  const LAY=[
+    ()=>{const top=16,bot=W<600?128:16,R=Math.min(W/2-10,(H-top-bot)/2)/1.36;return{R,h:.56*R,cy:(bot-top)/2,flat:1}},
+    ()=>{const h=Math.min(.5*H,W*.8),R=h/.56;return{R,h,cy:H/2-.07*H-h/2-R,flat:1}},
+    ()=>{const k=Math.sin(TILT)-.17,h=Math.min(.46*H,.36*W)*(1-.5*k-1.2*k*k);return{R:h*.75/.42,h,cy:(.07-.2*k)*H,flat:0}}];
+  let L=LAY.map(f=>f());
+  const place=(l,a)=>{
+    if(l.flat)return{p:new T.Vector3(l.R*Math.sin(a),l.cy+l.R*Math.cos(a),0),q:new T.Quaternion().setFromEuler(new T.Euler(0,0,-a)),h:l.h,arc:.2/l.R,fade:0};
+    const p=new T.Vector3(l.R*Math.sin(a),0,l.R*Math.cos(a)-l.R).applyAxisAngle(X,TILT);p.y+=l.cy;
+    return{p,q:new T.Quaternion().setFromAxisAngle(X,TILT).multiply(new T.Quaternion().setFromEuler(new T.Euler(0,a,0))),h:l.h,arc:0,fade:.62*(1-Math.cos(a))/2};
+  };
+  function size(){
+    W=stage.clientWidth;H=stage.clientHeight;ren.setSize(W,H,false);cam.aspect=W/H;
+    cam.position.z=H/2/Math.tan(FOV*Math.PI/360);cam.updateProjectionMatrix();L=LAY.map(f=>f());label();
+  }
+  function label(){
+    const l=L[view],s=$('name').style;
+    if(view===0){s.setProperty('--y',H/2-l.cy+'px');s.setProperty('--w',l.R*1.16+'px');s.setProperty('--fs',l.R*.15+'px')}
+    else{s.setProperty('--y',Math.min(H-(W<600?235:85),(view===1?.07*H+l.h:H/2-l.cy+l.h*.57)+85)+'px');s.setProperty('--w','560px');s.setProperty('--fs','4.4vw')}
+  }
+
+  /* Motion */
+  let ang=0,v=0,goal=null,now=-1,t0=null,last=0,drag=null;
+  const nudge=d=>{goal=null;v=clamp(v+d,-TOP,TOP)};
+  const to=d=>{goal=(Math.round((goal??ang)/STEP)+d)*STEP;v=0};
+  stage.addEventListener('wheel',e=>{e.preventDefault();const u=e.deltaMode===1?33:e.deltaMode===2?H:1,d=Math.abs(e.deltaY)>=Math.abs(e.deltaX)?e.deltaY:e.deltaX;nudge(PUSH*d*u)},{passive:false});
+  $('prev').onclick=()=>to(-1);$('next').onclick=()=>to(1);
+  addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.target.id==='tilt')return;const d={ArrowLeft:-1,ArrowUp:-1,ArrowRight:1,ArrowDown:1}[e.key];if(d){e.preventDefault();to(d)}});
+
+  const ray=new T.Raycaster(),pt=new T.Vector2();
+  const pick=e=>{ // tests each card's own rectangle, front card first
+    pt.set(e.clientX/W*2-1,1-e.clientY/H*2);ray.setFromCamera(pt,cam);
+    const h=ray.intersectObjects(cards)[0];return h?h.object.userData.i:-1};
+  const at=e=>{const l=L[view];return l.flat?Math.atan2(e.clientX-W/2,H/2-e.clientY-l.cy):(e.clientX-W/2)/l.R};
+  stage.onpointerdown=e=>{if(e.button||drag)return;drag={id:e.pointerId,a:at(e),x:e.clientX,y:e.clientY,moved:false,sp:0,t:performance.now()};v=0;goal=null;stage.setPointerCapture(e.pointerId)};
+  stage.onpointermove=e=>{
+    if(!drag){if(e.pointerType==='mouse')stage.classList.toggle('hit',pick(e)>=0);return}
+    if(e.pointerId!==drag.id)return;
+    if(!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<6)return;
+    if(!drag.moved){drag.moved=true;drag.a=at(e);stage.classList.add('grab')}
+    const a=at(e),d=wrap(a-drag.a),t=performance.now(),g=Math.max(t-drag.t,4);drag.a=a;drag.t=t;
+    ang-=d;drag.sp=mix(drag.sp,-d/g*16.67/TURN,.4);
+  };
+  const drop=e=>{if(!drag||e.pointerId!==drag.id)return;const d=drag;drag=null;stage.classList.remove('grab');
+    if(d.moved){if(performance.now()-d.t<80)v=clamp(d.sp,-TOP,TOP)}
+    else if(e.type==='pointerup'){const i=pick(e);if(i>=0)goal=ang+wrap(i*STEP-ang)}};
+  stage.onpointerup=stage.onpointercancel=drop;
+
+  const seg=(id,fn)=>{const b=[...$(id).children];b.forEach((x,i)=>x.onclick=()=>{b.forEach((y,j)=>y.setAttribute('aria-pressed',i===j));fn(i)})};
+  seg('view',i=>{if(i===view)return;from=view;view=i;blend=0;label();$('tl').hidden=i!==2});
+  $('tilt').oninput=e=>{TILT=e.target.value*Math.PI/180;$('tv').textContent=e.target.value+'°';L=LAY.map(f=>f());label()};
+  seg('shape',i=>roundTo=i);
+
+  let bow=0;
+  function frame(t){
+    requestAnimationFrame(frame);if(t0===null)t0=t;
+    const dt=clamp((t-last)/1000,0,.05);last=t;
+    const a0=ang;
+    if(goal!==null){ang+=(goal-ang)*near(7,dt);if(Math.abs(goal-ang)<.0004){ang=goal;goal=null}}
+    else if(!drag){const k=Math.pow(KEEP,60*dt);ang+=TURN*KEEP*v*(1-k)/(1-KEEP);v*=k;if(Math.abs(v)<.02)v=0}
+    // Bend follows the real turning speed, so scroll, drag and keys all bend the same way.
+    const sp=dt?clamp((ang-a0)/(dt*60)/TURN/TOP,-1,1):0;
+    bow+=((calm.matches?0:sp*BOW)-bow)*(1-Math.exp(-14*dt));
+    round+=(roundTo-round)*near(9,dt);
+    blend=calm.matches?1:Math.min(1,blend+dt/1.1);const e=blend<.5?4*blend**3:1-Math.pow(-2*blend+2,3)/2;
+    const deal=calm.matches?1:1-Math.pow(1-clamp((t-t0-150)/1500,0,1),4); // cards deal out from the top on load
+    cards.forEach((c,i)=>{
+      const a=wrap(i*STEP-ang)*deal,B=place(L[view],a),A=blend<1?place(L[from],a):B;
+      c.position.lerpVectors(A.p,B.p,e);c.quaternion.copy(A.q).slerp(B.q,e);
+      const lift=1+.14*Math.pow(Math.max(0,Math.cos(a)),24);
+      const h=mix(A.h,B.h,e)*lift,w=h*.75,d=h*.86,u=c.material.uniforms;
+      u.size.value.set(mix(w,d,round),mix(h,d,round));c.scale.set(1,1,1);
+      u.rad.value=mix(h*.035,d/2,round);u.bow.value=bow*(1-round*.5);u.arc.value=mix(A.arc,B.arc,e)*(1-round);u.fade.value=mix(A.fade,B.fade,e);
+      c.renderOrder=Math.round(c.position.z)+(Math.cos(a)>0?1:0);
+    });
+    const n=((Math.round(ang/STEP)%N)+N)%N;
+    if(n!==now){now=n;$('ttl').textContent=WORKS[n][0];$('cat').textContent=WORKS[n][1];$('num').textContent=`${n+1} / ${N}`;for(const x of [$('ttl'),$('cat')]){x.classList.remove('in');void x.offsetWidth;x.classList.add('in')}}
+    ren.render(scene,cam);
+  }
+  // The shader sizes the cards, so hit-testing has to use the same size.
+  const inv=new T.Matrix4(),lr=new T.Ray(),pl=new T.Plane(new T.Vector3(0,0,1),0),hp=new T.Vector3();
+  for(const c of cards)c.raycast=(r,out)=>{inv.copy(c.matrixWorld).invert();lr.copy(r.ray).applyMatrix4(inv);const s=c.material.uniforms.size.value;
+    if(lr.intersectPlane(pl,hp)&&Math.abs(hp.x)<s.x/2&&Math.abs(hp.y)<s.y/2){const p=hp.clone().applyMatrix4(c.matrixWorld);out.push({distance:r.ray.origin.distanceTo(p),point:p,object:c})}};
+  const ro=new ResizeObserver(size);ro.observe(stage);size();requestAnimationFrame(frame);
+}
+}
+</script>
+</body>
+</html>

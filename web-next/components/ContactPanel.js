@@ -197,6 +197,7 @@ const ContactPanel = ({ open, onClose }) => {
           type="button"
           className={styles.close}
           onClick={onClose}
+          data-cursor="snap-close"
           aria-label="Close"
         >
           <img src="/svg/close_circle.svg" width={24} height={24} alt="" />

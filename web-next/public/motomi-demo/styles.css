@@ -2665,3 +2665,9 @@ ol {
     width: auto;
   }
 }
+
+/* Held while hidden in a frame: see the top of script.js. */
+html.wait .split-words .w,
+html.wait .home-hero__bg img {
+  animation-play-state: paused;
+}
