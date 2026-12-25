@@ -56,13 +56,13 @@
  *   - Lenis smooth scroll        (src/lib/lenis.js — never constructed)
  *   - the intro loader's content scale (PageLoader.module.css — it just fades)
  *   - the HoverReel follow lag   (HoverReel.js — full-viewport travel)
- *   - the cross cursor's lag     (CrossCursor.js — it tracks the pointer 1:1)
  *
  * Kept under `reduce`:
  *   - the intro loader's sideways wipe reveal (a clip-path edge; nothing moves)
  *   - the HoverReel scale reveal and reel roll (contained in a ~389px box)
  *   - row title/meta opacity fades (no movement at all)
- *   - the cross cursor snapping open on icon buttons (contained in the button)
+ *   - the cross cursor: its trail behind the pointer (a 14px mark, not the page)
+ *     and its snapping open on icon buttons (contained in the button)
  *   - the nav's hide-on-scroll slide (the nav bar only, not the page)
  *   - the Collection of websites ring, which only turns when scrolled or
  *     dragged, and the ripple a clicked card opens with (lib/ripple.js). The

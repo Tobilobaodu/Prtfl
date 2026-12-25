@@ -55,9 +55,9 @@ const X_PATHS = (
  * Fine pointers only: on touch there is no cursor to follow, so it never
  * mounts its listeners and the CSS keeps it hidden.
  *
- * Under prefers-reduced-motion it follows 1:1 with no lag, per the motion
- * policy in globals.css (motion locked to the pointer stays). The snap keeps its
- * easing and spring there, because both stay within the button.
+ * It trails under prefers-reduced-motion too: it is a 14px mark that only moves
+ * when the pointer does, so it is not the page motion that the preference is
+ * about (see the motion policy in globals.css).
  */
 export default function CrossCursor() {
   const ref = useRef(null)
@@ -71,7 +71,6 @@ export default function CrossCursor() {
     if (!homeX) return
 
     const root = document.documentElement
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)')
 
     const homePoint = () => {
       const r = homeX.getBoundingClientRect()
@@ -160,14 +159,9 @@ export default function CrossCursor() {
         }
       }
 
-      if (reduce.matches && !button) {
-        pos.x = goal.x
-        pos.y = goal.y
-      } else {
-        const k = 1 - Math.exp(-(button ? SNAP_LAMBDA : LAMBDA) * dt)
-        pos.x += (goal.x - pos.x) * k
-        pos.y += (goal.y - pos.y) * k
-      }
+      const k = 1 - Math.exp(-(button ? SNAP_LAMBDA : LAMBDA) * dt)
+      pos.x += (goal.x - pos.x) * k
+      pos.y += (goal.y - pos.y) * k
       el.style.transform = `translate(${pos.x.toFixed(2)}px, ${pos.y.toFixed(2)}px) translate(-50%, -50%)`
 
       // Four steps a frame keep the spring steady when frames are slow.
